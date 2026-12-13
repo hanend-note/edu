@@ -8,8 +8,11 @@
 <link rel="icon" type="image/png" sizes="32x32" href="img/icon-32.png">
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <meta name="apple-mobile-web-app-title" content="한끝노트">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="app.css">
 </head><body><div id="splash" role="status"><img src="img/icon-512.png" alt=""><div class="wm">한끝</div><div class="ld"><i></i><i></i><i></i></div><p>페이지를 여는 중입니다.</p></div><div id="app"></div>
 <script>setTimeout(function(){var s=document.getElementById('splash');s.classList.add('out');setTimeout(function(){s.remove()},500)},2500)</script>
 <script src="lib/rough.js"></script><script src="lib/diagram.js"></script><script src="lib/dia2.js"></script>
-<script src="data.js"></script><script src="app.js"></script></body></html>
+<script src="data.js"></script><script src="app.js"></script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})</script></body></html>

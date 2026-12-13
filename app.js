@@ -9,6 +9,8 @@ const IC = {
   menu: '<svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>',
   book: '<svg class="ic" viewBox="0 0 24 24"><path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13.5"/></svg>',
   pen: '<svg class="ic" viewBox="0 0 24 24"><path d="M5 19l1-4L16 5l3 3L9 18z"/><path d="M14 7l3 3"/></svg>',
+  dl: '<svg class="ic" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M12 7.5v6M9.5 11l2.5 2.5 2.5-2.5M10.5 18.5h3"/></svg>',
+  cart: '<svg class="ic" viewBox="0 0 24 24"><path d="M5 4.5h12.5a1.5 1.5 0 0 1 1.5 1.5v13.5H6.5A1.5 1.5 0 0 1 5 18z"/><path d="M5 16.5h14M9 4.5v8l2-1.5 2 1.5v-8"/></svg>',
   qr: '<svg class="ic" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/></svg>'
 };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -20,7 +22,7 @@ function shell(tab, top, body) {
   app.innerHTML = `${top}<div class="view">${body}</div>
   <nav class="tabbar"><a href="#home" class="${tab == 'toc' ? 'on' : ''}">${IC.menu}목차</a><a href="${lastTopic ? '#t-' + lastTopic : '#home'}" class="${tab == 'topic' ? 'on' : ''}">${IC.book}해설</a><a href="#qr" class="${tab == 'qr' ? 'on' : ''}">${IC.qr}QR 찍기</a><a href="#memo" class="${tab == 'memo' ? 'on' : ''}">${IC.pen}내 메모</a></nav>`;
 }
-const topBar = (back) => `<div class="top">${back ? `<a class="bkb" href="${back}" aria-label="뒤로">${IC.back}</a>` : ''}<a class="brand" href="#home"><img src="img/icon-64.png" alt=""><span class="wm">한끝<small>노트</small></span></a><span class="ics"><a href="#search" aria-label="검색">${IC.search}</a></span></div>`;
+const topBar = (back) => `<div class="top">${back ? `<a class="bkb" href="${back}" aria-label="뒤로">${IC.back}</a>` : ''}<a class="brand" href="#home"><img src="img/icon-64.png" alt=""><span class="wm">한끝<small>노트</small></span></a><span class="tbtn"><a href="#install">${IC.dl}앱 설치</a><a href="#buy" class="buy">${IC.cart}도서 구매</a></span></div>`;
 const TABC = { I: '#1f3a6e', A: '#c0392b', P: '#2e7d5b', E: '#e9a32c', Y: '#7b4ea0', S: '#d2691e', C: '#3b6fb6', G: '#6b6b6b' };
 const TABN = { I: '교수', A: '행정', P: '철학', E: '평가', Y: '심리', S: '사회', C: '과정', G: '상담' };
 const ixRow = s => `<a href="#s-${s.code}" style="--c:${TABC[s.code] || 'var(--ink)'}"><span class="n">${String(s.no).padStart(2, '0')}</span><span class="tt"><b>${esc(s.name)}</b><small>${esc(s.en)} · ${s.topics.length}주제</small></span><span class="tb">${TABN[s.code] || esc(s.name)}</span></a>`;
@@ -30,12 +32,35 @@ function row(sl) {
   return `<a href="#t-${sl}"><span class="n">${t.no}</span><span class="tt"><b>${esc(t.title)}</b><small>${stars(t.star)} · ${t.years.length ? t.years.length + '회 출제' : '미출제'}</small></span><span class="rt"><span class="dot ${t.web ? '' : 'off'}"></span>${t.web ? '해설' : '준비 중'}</span></a>`;
 }
 
-function viewHome() {
-  const ready = Object.values(TOP).filter(t => t.web).length;
+function viewHome(cat) {
+  cat = cat || store.get('cat', 'edu'); store.set('cat', cat);
+  const n = Object.keys(TOP).length;
+  const paper = cat == 'pe'
+    ? `<div class="ph"><div class="k">한권으로 끝내는 핵심 노트</div><h2>전공체육 색인</h2><p>준비 중</p></div><div class="soonbox"><div class="pen">곧 열려요</div><p>전공체육 노트의 개념 해설을 준비하고 있어요. 책이 나오면 이 칸막이에 과목 색인이 채워집니다.</p></div>`
+    : `<div class="ph"><div class="k">한권으로 끝내는 핵심 노트</div><h2>교육학 색인</h2><p>${SUBJ.length}과목 · ${n}주제</p></div><div class="ixl">${SUBJ.map(ixRow).join('')}</div>`;
   shell('toc', topBar(''), `<div class="scroll">
-   <div class="home-hd"><div class="k">한권으로 끝내는 핵심 교육학 노트</div><h1>개념 해설</h1><p>노트의 키워드 뒤에 숨은 맥락을 개론서 수준으로 풀어 둔 곳입니다. 주제 옆 QR을 찍거나 아래에서 과목을 고르세요. (해설 ${ready} / ${Object.keys(TOP).length})</p></div>
-   <a class="sbox" href="#search" style="text-decoration:none">${IC.search}<span>주제, 인물, 키워드 검색</span></a>
-   <div class="ixl">${SUBJ.map(ixRow).join('')}</div></div>`);
+   <a class="sbox" href="#search" style="text-decoration:none;margin-top:14px">${IC.search}<span>주제, 인물, 키워드 검색</span></a>
+   <div class="binder"><div class="ftabs"><a href="#home-edu" class="${cat == 'edu' ? 'on' : ''}">교육학</a><a href="#home-pe" class="${cat == 'pe' ? 'on' : ''}">전공체육</a></div><div class="paper">${paper}</div></div><div style="height:22px"></div></div>`);
+}
+
+function viewInstall() {
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent), standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  const step = (L) => `<ol class="steps">${L.map(x => `<li>${x}</li>`).join('')}</ol>`;
+  shell('toc', topBar('#home'), `<div class="scroll"><div class="sub-hd"><div class="k">홈 화면에 한끝노트 놓기</div><h1>앱 설치 방법</h1><p>앱스토어 없이, 지금 보고 있는 페이지를 휴대폰 홈 화면에 앱처럼 추가할 수 있어요. 아이콘을 누르면 주소창 없이 바로 열립니다.</p></div>
+   ${standalone ? '<div class="okbox">이미 앱으로 설치해서 보고 있어요.</div>' : ''}
+   <button type="button" class="instbtn" id="ib" hidden>${IC.dl}지금 바로 설치하기</button>
+   <div class="ibox ${ios ? 'me' : ''}"><h3>아이폰 · 아이패드 <small>사파리</small></h3>${step(['사파리로 이 페이지를 엽니다. (카카오톡 안에서 열렸다면 오른쪽 아래 메뉴에서 <b>다른 브라우저로 열기</b>)', '아래쪽 가운데 <b>공유 버튼</b>(네모에서 화살표가 위로 나온 모양)을 누릅니다.', '목록을 내려 <b>홈 화면에 추가</b>를 누릅니다.', '이름이 <b>한끝노트</b>인지 보고 오른쪽 위 <b>추가</b>를 누릅니다.'])}</div>
+   <div class="ibox ${ios ? '' : 'me'}"><h3>안드로이드 <small>크롬 · 삼성 인터넷</small></h3>${step(['크롬이나 삼성 인터넷으로 이 페이지를 엽니다.', '오른쪽 위 <b>⋮ 메뉴</b>(삼성 인터넷은 아래쪽 <b>≡ 메뉴</b>)를 누릅니다.', '<b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 누릅니다.', '<b>설치</b>(추가)를 누르면 홈 화면에 아이콘이 생깁니다.'])}</div>
+   <div style="height:22px"></div></div>`);
+  const ib = document.getElementById('ib');
+  if (window.__bip && !standalone) { ib.hidden = false; ib.onclick = async () => { window.__bip.prompt(); try { await window.__bip.userChoice; } catch (e) { } window.__bip = null; ib.hidden = true; }; }
+}
+
+function viewBuy() {
+  shell('toc', topBar('#home'), `<div class="scroll"><div class="sub-hd"><div class="k">책으로 함께 보기</div><h1>도서 구매</h1><p>이 앱의 해설은 『한끝노트 교육학』의 주제마다 붙은 QR과 연결되어 있어요. 책으로 핵심을 정리하고, 앱으로 맥락을 채워 보세요.</p></div>
+   <div class="bookc"><div class="cv"><span class="s">한권으로 끝내는 핵심 교육학 노트</span><span class="wm">한끝<small>노트</small></span><span class="r">교육학</span></div><div class="bi"><b>한끝노트 교육학</b><small>8과목 · ${Object.keys(TOP).length}주제 · 주제별 QR 해설</small></div></div>
+   <div class="ibox"><h3>구매처</h3><p class="soon">판매처가 정해지면 이곳에 구매 링크가 열립니다.</p></div>
+   <div style="height:22px"></div></div>`);
 }
 
 function viewSubject(code) {
@@ -211,8 +236,13 @@ function route() {
   if (h == 'search') return viewSearch('');
   if (h == 'qr') return viewQR();
   if (h == 'memo') return viewMemo();
+  if (h == 'install') return viewInstall();
+  if (h == 'buy') return viewBuy();
+  if (h == 'home-pe') return viewHome('pe');
+  if (h == 'home-edu') return viewHome('edu');
   viewHome();
 }
 window.addEventListener('hashchange', route);
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.__bip = e; if (location.hash == '#install') route(); });
 (document.fonts ? document.fonts.ready : Promise.resolve()).then(route);
 })();
