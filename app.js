@@ -91,6 +91,25 @@ function viewTopic(sl, startCard) {
   };
   const go = (i, sm = true) => deck.scrollTo({ left: i * deck.clientWidth, behavior: sm ? 'smooth' : 'instant' });
   deck.addEventListener('scroll', () => mark(Math.round(deck.scrollLeft / deck.clientWidth)), { passive: true });
+  // 손가락(또는 마우스)으로 좌우 드래그해서 카드 넘기기
+  let sx = 0, sy = 0, sl0 = 0, t0 = 0, dir = 0, pid = null, moved = false;
+  deck.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button) return; pid = e.pointerId; sx = e.clientX; sy = e.clientY; sl0 = deck.scrollLeft; t0 = Date.now(); dir = 0; moved = false; });
+  deck.addEventListener('pointermove', e => {
+    if (e.pointerId !== pid) return; const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (!dir) { if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return; dir = Math.abs(dx) > Math.abs(dy) ? 1 : 2; if (dir === 1) { try { deck.setPointerCapture(pid); } catch (_) {} deck.classList.add('drag'); } }
+    if (dir === 1) { moved = true; const max = deck.scrollWidth - deck.clientWidth; let v = sl0 - dx; if (v < 0) v = v / 3; if (v > max) v = max + (v - max) / 3; deck.scrollLeft = v; e.preventDefault(); }
+  });
+  const end = e => {
+    if (e.pointerId !== pid) return; pid = null; deck.classList.remove('drag');
+    if (dir !== 1) return; const dx = e.clientX - sx, w = deck.clientWidth, v = Math.abs(dx) / Math.max(1, Date.now() - t0);
+    let i = Math.round(sl0 / w); if (Math.abs(dx) > w * 0.2 || (v > 0.35 && Math.abs(dx) > 30)) i += dx < 0 ? 1 : -1;
+    go(Math.max(0, Math.min(C.length - 1, i)));
+  };
+  deck.addEventListener('touchmove', e => { if (dir === 1 && e.cancelable) e.preventDefault(); }, { passive: false });
+  deck.addEventListener('pointerup', end); deck.addEventListener('pointercancel', end);
+  deck.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+  window._hkFit = () => { if (deck.isConnected) go(Math.max(cur, 0), false); };
+  if (!window._hkRz) { window._hkRz = 1; window.addEventListener('resize', () => window._hkFit && window._hkFit()); }
   chips.forEach(c => c.onclick = () => go(+c.dataset.i)); pv.onclick = () => go(cur - 1); nx.onclick = () => go(cur + 1);
   app.querySelectorAll('svg.dia').forEach(svg => { try { drawDia(svg.id, JSON.parse(JSON.stringify(t.dia[+svg.dataset.i])), TH); } catch (e) { console.log('dia', e); } });
   app.querySelectorAll('.dia').forEach(d => d.onclick = () => {
