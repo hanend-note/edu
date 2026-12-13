@@ -124,8 +124,71 @@ function viewTopic(sl, startCard) {
 
 function viewQR() {
   const hist = store.get('hist', []).filter(s => TOP[s]);
-  shell('qr', topBar(''), `<div class="scroll"><div class="qrbox"><div class="pen">QR로 바로 열기</div><p>휴대폰 기본 카메라 앱으로 노트 주제 옆의 QR 코드를 비추면, 그 주제의 해설 카드가 바로 열립니다. 따로 앱을 설치할 필요는 없어요.</p></div>
+  shell('qr', topBar(''), `<div class="scroll"><button type="button" class="qrbox" id="qrgo">${IC.qr}<div class="pen">QR로 바로 열기</div></button>
    <div class="sec-t">최근 본 주제</div><div class="lst">${hist.length ? hist.map(row).join('') : '<div class="empty">아직 본 주제가 없어요.</div>'}</div></div>`);
+  document.getElementById('qrgo').onclick = openScanner;
+}
+
+let scanStop = null;
+function loadJsQR() {
+  if (window.jsQR) return Promise.resolve();
+  return new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'lib/jsQR.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+}
+function qrTarget(txt) {
+  const m = /#t-([a-z0-9-]+?)(?:--\d+)?$/.exec(txt || '');
+  if (m && TOP[m[1]]) return '#t-' + m[1];
+  return null;
+}
+async function openScanner() {
+  const ov = document.createElement('div');
+  ov.className = 'scan';
+  ov.innerHTML = `<video playsinline muted></video><div class="frame"></div><div class="msg">노트의 QR 코드를 네모 안에 비춰 주세요</div><button type="button" class="x">닫기</button>`;
+  document.body.appendChild(ov);
+  const video = ov.querySelector('video'), msg = ov.querySelector('.msg');
+  let stream = null, raf = 0, alive = true, det = null;
+  const stop = () => { alive = false; cancelAnimationFrame(raf); if (stream) stream.getTracks().forEach(t => t.stop()); ov.remove(); scanStop = null; };
+  scanStop = stop;
+  ov.querySelector('.x').onclick = stop;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { msg.textContent = '이 브라우저에서는 카메라를 열 수 없어요. 휴대폰 기본 카메라 앱으로 QR을 비춰 주세요.'; return; }
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+  } catch (e) {
+    msg.textContent = '카메라 권한이 필요해요. 브라우저 설정에서 카메라를 허용한 뒤 다시 눌러 주세요.'; return;
+  }
+  if (!alive) { stream.getTracks().forEach(t => t.stop()); return; }
+  video.srcObject = stream;
+  try { await video.play(); } catch (e) {}
+  if ('BarcodeDetector' in window) { try { det = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { det = null; } }
+  if (!det) { try { await loadJsQR(); } catch (e) { msg.textContent = '스캐너를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'; return; } }
+  const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true });
+  let busy = false, last = 0;
+  const found = txt => {
+    const to = qrTarget(txt);
+    if (to) { if (navigator.vibrate) navigator.vibrate(60); stop(); location.hash = to; return true; }
+    msg.textContent = '한끝노트 QR이 아니에요. 노트 주제 옆의 QR을 비춰 주세요.';
+    return false;
+  };
+  const tick = async t => {
+    if (!alive) return;
+    raf = requestAnimationFrame(tick);
+    if (busy || t - last < 120 || video.readyState < 2) return;
+    busy = true; last = t;
+    try {
+      if (det) {
+        const r = await det.detect(video);
+        if (r.length && found(r[0].rawValue)) return;
+      } else {
+        const w = video.videoWidth, h = video.videoHeight, k = Math.min(1, 640 / Math.max(w, h));
+        cv.width = Math.round(w * k); cv.height = Math.round(h * k);
+        cx.drawImage(video, 0, 0, cv.width, cv.height);
+        const img = cx.getImageData(0, 0, cv.width, cv.height);
+        const r = window.jsQR(img.data, img.width, img.height, { inversionAttempts: 'dontInvert' });
+        if (r && found(r.data)) return;
+      }
+    } catch (e) {}
+    busy = false;
+  };
+  raf = requestAnimationFrame(tick);
 }
 
 function viewMemo() {
@@ -137,6 +200,7 @@ function viewMemo() {
 }
 
 function route() {
+  if (scanStop) scanStop();
   const h = decodeURIComponent(location.hash.replace(/^#\/?/, ''));
   let m;
   if ((m = h.match(/^t[-\/](.+?)(?:--(\d+)|\/(\d+))?$/))) return viewTopic(m[1], +(m[2] || m[3]) || 1);
