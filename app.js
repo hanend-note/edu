@@ -20,7 +20,10 @@ function shell(tab, top, body) {
   app.innerHTML = `${top}<div class="view">${body}</div>
   <nav class="tabbar"><a href="#home" class="${tab == 'toc' ? 'on' : ''}">${IC.menu}목차</a><a href="${lastTopic ? '#t-' + lastTopic : '#home'}" class="${tab == 'topic' ? 'on' : ''}">${IC.book}해설</a><a href="#qr" class="${tab == 'qr' ? 'on' : ''}">${IC.qr}QR 찍기</a><a href="#memo" class="${tab == 'memo' ? 'on' : ''}">${IC.pen}내 메모</a></nav>`;
 }
-const topBar = (back) => `<div class="top">${back ? `<a href="${back}">${IC.back}</a>` : '<span style="width:22px"></span>'}<span class="lg">한끝노트</span><span class="ics"><a href="#search">${IC.search}</a></span></div>`;
+const topBar = (back) => `<div class="top">${back ? `<a class="bkb" href="${back}" aria-label="뒤로">${IC.back}</a>` : ''}<a class="brand" href="#home"><img src="img/icon-64.png" alt=""><span class="wm">한끝<small>노트</small></span></a><span class="ics"><a href="#search" aria-label="검색">${IC.search}</a></span></div>`;
+const TABC = { I: '#1f3a6e', A: '#c0392b', P: '#2e7d5b', E: '#e9a32c', Y: '#7b4ea0', S: '#d2691e', C: '#3b6fb6', G: '#6b6b6b' };
+const TABN = { I: '교수', A: '행정', P: '철학', E: '평가', Y: '심리', S: '사회', C: '과정', G: '상담' };
+const ixRow = s => `<a href="#s-${s.code}" style="--c:${TABC[s.code] || 'var(--ink)'}"><span class="n">${String(s.no).padStart(2, '0')}</span><span class="tt"><b>${esc(s.name)}</b><small>${esc(s.en)} · ${s.topics.length}주제</small></span><span class="tb">${TABN[s.code] || esc(s.name)}</span></a>`;
 
 function row(sl) {
   const t = TOP[sl];
@@ -32,7 +35,7 @@ function viewHome() {
   shell('toc', topBar(''), `<div class="scroll">
    <div class="home-hd"><div class="k">한권으로 끝내는 핵심 교육학 노트</div><h1>개념 해설</h1><p>노트의 키워드 뒤에 숨은 맥락을 개론서 수준으로 풀어 둔 곳입니다. 주제 옆 QR을 찍거나 아래에서 과목을 고르세요. (해설 ${ready} / ${Object.keys(TOP).length})</p></div>
    <a class="sbox" href="#search" style="text-decoration:none">${IC.search}<span>주제, 인물, 키워드 검색</span></a>
-   <div class="lst">${SUBJ.map(s => `<a href="#s-${s.code}"><span class="n">${String(s.no).padStart(2, '0')}</span><span class="tt"><b>${esc(s.name)}</b><small>${esc(s.en)}</small></span><span class="rt">${s.topics.length}주제</span></a>`).join('')}</div></div>`);
+   <div class="ixl">${SUBJ.map(ixRow).join('')}</div></div>`);
 }
 
 function viewSubject(code) {
