@@ -33,20 +33,60 @@ function row(sl) {
 }
 
 function viewHome(cat) {
+  const fade = !!cat && !!document.querySelector('.binder');
   cat = cat || store.get('cat', 'edu'); store.set('cat', cat);
   const n = Object.keys(TOP).length;
   const paper = cat == 'pe'
-    ? `<div class="ph"><div class="k">한권으로 끝내는 핵심 노트</div><h2>전공체육 색인</h2><p>준비 중</p></div><div class="soonbox"><div class="pen">곧 열려요</div><p>전공체육 노트의 개념 해설을 준비하고 있어요. 책이 나오면 이 칸막이에 과목 색인이 채워집니다.</p></div>`
-    : `<div class="ph"><div class="k">한권으로 끝내는 핵심 노트</div><h2>교육학 색인</h2><p>${SUBJ.length}과목 · ${n}주제</p></div><div class="ixl">${SUBJ.map(ixRow).join('')}</div>`;
+    ? `<div class="ph"><div class="k">한권으로 끝내는 핵심 노트</div><h2>전공체육 개념 해설관</h2><p>준비 중</p></div><div class="soonbox"><div class="pen">곧 열려요</div><p>전공체육 노트의 개념 해설을 준비하고 있어요. 책이 나오면 이 칸막이에 과목 색인이 채워집니다.</p></div>`
+    : `<div class="ph"><div class="k">한권으로 끝내는 핵심 노트</div><h2>교육학 개념 해설관</h2><p>${SUBJ.length}과목 · ${n}주제</p></div><div class="ixl">${SUBJ.map(ixRow).join('')}</div>`;
   shell('toc', topBar(''), `<div class="scroll">
    <a class="sbox" href="#search" style="text-decoration:none;margin-top:14px">${IC.search}<span>주제, 인물, 키워드 검색</span></a>
-   <div class="binder"><div class="ftabs"><a href="#home-edu" class="${cat == 'edu' ? 'on' : ''}">교육학</a><a href="#home-pe" class="${cat == 'pe' ? 'on' : ''}">전공체육</a></div><div class="paper">${paper}</div></div><div style="height:22px"></div></div>`);
+   <div class="binder"><div class="ftabs"><a href="#home-edu" class="${cat == 'edu' ? 'on' : ''}">교육학</a><a href="#home-pe" class="${cat == 'pe' ? 'on' : ''}">전공체육</a></div><div class="paper${fade ? ' fi' : ''}">${paper}</div></div><div style="height:22px"></div></div>`);
+}
+
+let sheetEl = null;
+function openSheet(title, html) {
+  if (!app.firstChild) viewHome();
+  closeSheet(true);
+  sheetEl = document.createElement('div');
+  sheetEl.className = 'sheet';
+  sheetEl.innerHTML = `<div class="sh-top"><button type="button" class="sh-x" aria-label="닫기"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><b>${title}</b><span style="width:34px"></span></div><div class="sh-body">${html}</div>`;
+  document.body.appendChild(sheetEl);
+  sheetEl.querySelector('.sh-x').onclick = () => { if (history.length > 1 && inApp) history.back(); else location.hash = '#home'; };
+  requestAnimationFrame(() => sheetEl && sheetEl.classList.add('in'));
+}
+function closeSheet(now) {
+  if (!sheetEl) return;
+  const el = sheetEl; sheetEl = null;
+  if (now) return el.remove();
+  el.classList.remove('in'); setTimeout(() => el.remove(), 320);
+}
+let inApp = false;
+
+function showWelcome() {
+  if (store.get('nowelcome', false) || document.querySelector('.wel')) return;
+  const w = document.createElement('div');
+  w.className = 'wel';
+  w.innerHTML = `<div class="wel-card" role="dialog" aria-modal="true" aria-labelledby="welt">
+    <img src="img/icon-192.png" alt="">
+    <div class="k">한끝노트에 오신 것을 환영합니다</div>
+    <h2 id="welt">교원임용시험,<br>이제 함께 걸어요</h2>
+    <p>임용이라는 긴 여정에 한끝노트와 함께하게 된 것을 진심으로 환영합니다.</p>
+    <p>저는 네 번의 도전 끝에 합격했습니다. 그 시간 동안 쌓은 공부 노하우, 그리고 공부하며 불편했던 점과 '이런 게 있었으면' 하고 바랐던 것들을 한끝노트와 이 앱에 빠짐없이 담았습니다.</p>
+    <p>한끝노트로 흐름을 잡고, 막히는 개념은 QR을 찍어 <b>한끝 해설관</b>에서 맥락까지 채워 보세요. 합격하는 그날까지 곁에서 응원하겠습니다.</p>
+    <div class="sig">급식대장 드림</div>
+    <div class="wel-bt"><button type="button" class="no">다시 열지 않기</button><button type="button" class="ok">닫기</button></div></div>`;
+  document.body.appendChild(w);
+  const close = () => { w.classList.remove('in'); setTimeout(() => w.remove(), 320); };
+  w.querySelector('.ok').onclick = close;
+  w.querySelector('.no').onclick = () => { store.set('nowelcome', true); close(); };
+  requestAnimationFrame(() => requestAnimationFrame(() => w.classList.add('in')));
 }
 
 function viewInstall() {
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent), standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   const step = (L) => `<ol class="steps">${L.map(x => `<li>${x}</li>`).join('')}</ol>`;
-  shell('toc', topBar('#home'), `<div class="scroll"><div class="sub-hd"><div class="k">홈 화면에 한끝노트 놓기</div><h1>앱 설치 방법</h1><p>앱스토어 없이, 지금 보고 있는 페이지를 휴대폰 홈 화면에 앱처럼 추가할 수 있어요. 아이콘을 누르면 주소창 없이 바로 열립니다.</p></div>
+  openSheet('앱 설치 방법', `<div class="scroll"><div class="sub-hd"><div class="k">홈 화면에 한끝노트 놓기</div><h1>앱 설치 방법</h1><p>앱스토어 없이, 지금 보고 있는 페이지를 휴대폰 홈 화면에 앱처럼 추가할 수 있어요. 아이콘을 누르면 주소창 없이 바로 열립니다.</p></div>
    ${standalone ? '<div class="okbox">이미 앱으로 설치해서 보고 있어요.</div>' : ''}
    <button type="button" class="instbtn" id="ib" hidden>${IC.dl}지금 바로 설치하기</button>
    <div class="ibox ${ios ? 'me' : ''}"><h3>아이폰 · 아이패드 <small>사파리</small></h3>${step(['사파리로 이 페이지를 엽니다. (카카오톡 안에서 열렸다면 오른쪽 아래 메뉴에서 <b>다른 브라우저로 열기</b>)', '아래쪽 가운데 <b>공유 버튼</b>(네모에서 화살표가 위로 나온 모양)을 누릅니다.', '목록을 내려 <b>홈 화면에 추가</b>를 누릅니다.', '이름이 <b>한끝노트</b>인지 보고 오른쪽 위 <b>추가</b>를 누릅니다.'])}</div>
@@ -57,7 +97,7 @@ function viewInstall() {
 }
 
 function viewBuy() {
-  shell('toc', topBar('#home'), `<div class="scroll"><div class="sub-hd"><div class="k">책으로 함께 보기</div><h1>도서 구매</h1><p>이 앱의 해설은 『한끝노트 교육학』의 주제마다 붙은 QR과 연결되어 있어요. 책으로 핵심을 정리하고, 앱으로 맥락을 채워 보세요.</p></div>
+  openSheet('도서 구매', `<div class="scroll"><div class="sub-hd"><div class="k">책으로 함께 보기</div><h1>도서 구매</h1><p>이 앱의 해설은 『한끝노트 교육학』의 주제마다 붙은 QR과 연결되어 있어요. 책으로 핵심을 정리하고, 앱으로 맥락을 채워 보세요.</p></div>
    <div class="bookc"><div class="cv"><span class="s">한권으로 끝내는 핵심 교육학 노트</span><span class="wm">한끝<small>노트</small></span><span class="r">교육학</span></div><div class="bi"><b>한끝노트 교육학</b><small>8과목 · ${Object.keys(TOP).length}주제 · 주제별 QR 해설</small></div></div>
    <div class="ibox"><h3>구매처</h3><p class="soon">판매처가 정해지면 이곳에 구매 링크가 열립니다.</p></div>
    <div style="height:22px"></div></div>`);
@@ -230,6 +270,7 @@ function viewMemo() {
 function route() {
   if (scanStop) scanStop();
   const h = decodeURIComponent(location.hash.replace(/^#\/?/, ''));
+  if (h != 'install' && h != 'buy') closeSheet();
   let m;
   if ((m = h.match(/^t[-\/](.+?)(?:--(\d+)|\/(\d+))?$/))) return viewTopic(m[1], +(m[2] || m[3]) || 1);
   if ((m = h.match(/^s[-\/](\w+)$/))) return viewSubject(m[1]);
@@ -242,7 +283,10 @@ function route() {
   if (h == 'home-edu') return viewHome('edu');
   viewHome();
 }
-window.addEventListener('hashchange', route);
+window.addEventListener('hashchange', () => { inApp = true; route(); });
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.__bip = e; if (location.hash == '#install') route(); });
-(document.fonts ? document.fonts.ready : Promise.resolve()).then(route);
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
+  route();
+  if (/^#?(home(-edu|-pe)?)?$/.test(location.hash)) setTimeout(showWelcome, Math.max(300, 2800 - performance.now()));
+});
 })();
