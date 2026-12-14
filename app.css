@@ -230,3 +230,7 @@ html,body{overscroll-behavior-x:none}
 .bookc .cv.blk .wm{color:#fff;font-size:27px;margin-top:auto}
 .bookc .cv.blk .r{color:#e0483a}
 .bookc .cv.blk .vt{position:absolute;right:7px;top:10px;writing-mode:vertical-rl;font-size:10.5px;font-weight:800;letter-spacing:.25em;color:#fff}
+
+.bookc .bi small.sub{color:var(--tx);font-weight:700}
+.bookc .bi small.meta{font-size:11.5px;color:#9a9da5}
+.bookc{align-items:flex-start}
