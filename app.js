@@ -71,7 +71,7 @@ function showWelcome() {
   const w = document.createElement('div');
   w.className = 'wel';
   w.innerHTML = `<div class="wel-card" role="dialog" aria-modal="true" aria-labelledby="welt">
-    <img src="img/icon-192.png" alt="">
+    <img src="img/icon-192.png" alt=""><img class="author" src="img/author.png" alt="급식대장">
     <div class="k">한끝노트에 오신 것을 환영합니다</div>
     <h2 id="welt">교원임용시험,<br>이제 함께 걸어요</h2>
     <p>임용이라는 긴 여정에 한끝노트와 함께하게 된 것을 진심으로 환영합니다.</p>

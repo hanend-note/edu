@@ -234,3 +234,7 @@ html,body{overscroll-behavior-x:none}
 .bookc .bi small.sub{color:var(--tx);font-weight:700}
 .bookc .bi small.meta{font-size:11.5px;color:#9a9da5}
 .bookc{align-items:flex-start}
+
+.wel-card{position:relative}
+.wel-card .author{position:absolute;top:12px;right:12px;width:auto;height:112px;pointer-events:none}
+@media (max-width:370px){.wel-card .author{height:100px;right:10px}}
