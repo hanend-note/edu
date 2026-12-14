@@ -49,11 +49,14 @@ function openSheet(title, html) {
   if (!app.firstChild) viewHome();
   closeSheet(true);
   sheetEl = document.createElement('div');
-  sheetEl.className = 'sheet';
-  sheetEl.innerHTML = `<div class="sh-top"><button type="button" class="sh-x" aria-label="닫기"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><b>${title}</b><span style="width:34px"></span></div><div class="sh-body">${html}</div>`;
+  sheetEl.className = 'wel pop';
+  sheetEl.innerHTML = `<div class="wel-card pop-card" role="dialog" aria-modal="true" aria-label="${title}"><div class="pop-top"><button type="button" class="sh-x" aria-label="닫기"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><b>${title}</b><span style="width:34px"></span></div><div class="pop-body">${html}</div><div class="wel-bt"><button type="button" class="ok">닫기</button></div></div>`;
   document.body.appendChild(sheetEl);
-  sheetEl.querySelector('.sh-x').onclick = () => { if (history.length > 1 && inApp) history.back(); else location.hash = '#home'; };
-  requestAnimationFrame(() => sheetEl && sheetEl.classList.add('in'));
+  const shut = () => { if (history.length > 1 && inApp) history.back(); else location.hash = '#home'; };
+  sheetEl.querySelector('.sh-x').onclick = shut;
+  sheetEl.querySelector('.ok').onclick = shut;
+  sheetEl.onclick = e => { if (e.target === sheetEl) shut(); };
+  requestAnimationFrame(() => requestAnimationFrame(() => sheetEl && sheetEl.classList.add('in')));
 }
 function closeSheet(now) {
   if (!sheetEl) return;
@@ -86,7 +89,7 @@ function showWelcome() {
 function viewInstall() {
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent), standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   const step = (L) => `<ol class="steps">${L.map(x => `<li>${x}</li>`).join('')}</ol>`;
-  openSheet('앱 설치 방법', `<div class="scroll"><div class="sub-hd"><div class="k">홈 화면에 한끝노트 놓기</div><h1>앱 설치 방법</h1><p>앱스토어 없이, 지금 보고 있는 페이지를 휴대폰 홈 화면에 앱처럼 추가할 수 있어요. 아이콘을 누르면 주소창 없이 바로 열립니다.</p></div>
+  openSheet('앱 설치 방법', `<div><div class="pop-hd"><div class="k">홈 화면에 한끝노트 놓기</div><p>앱스토어 없이, 지금 보고 있는 페이지를 휴대폰 홈 화면에 앱처럼 추가할 수 있어요. 아이콘을 누르면 주소창 없이 바로 열립니다.</p></div>
    ${standalone ? '<div class="okbox">이미 앱으로 설치해서 보고 있어요.</div>' : ''}
    <button type="button" class="instbtn" id="ib" hidden>${IC.dl}지금 바로 설치하기</button>
    <div class="ibox ${ios ? 'me' : ''}"><h3>아이폰 · 아이패드 <small>사파리</small></h3>${step(['사파리로 이 페이지를 엽니다. (카카오톡 안에서 열렸다면 오른쪽 아래 메뉴에서 <b>다른 브라우저로 열기</b>)', '아래쪽 가운데 <b>공유 버튼</b>(네모에서 화살표가 위로 나온 모양)을 누릅니다.', '목록을 내려 <b>홈 화면에 추가</b>를 누릅니다.', '이름이 <b>한끝노트</b>인지 보고 오른쪽 위 <b>추가</b>를 누릅니다.'])}</div>
@@ -97,10 +100,11 @@ function viewInstall() {
 }
 
 function viewBuy() {
-  openSheet('도서 구매', `<div class="scroll"><div class="sub-hd"><div class="k">책으로 함께 보기</div><h1>도서 구매</h1><p>이 앱의 해설은 『한끝노트 교육학』의 주제마다 붙은 QR과 연결되어 있어요. 책으로 핵심을 정리하고, 앱으로 맥락을 채워 보세요.</p></div>
-   <div class="bookc"><div class="cv"><span class="s">한권으로 끝내는 핵심 교육학 노트</span><span class="wm">한끝<small>노트</small></span><span class="r">교육학</span></div><div class="bi"><b>한끝노트 교육학</b><small>8과목 · ${Object.keys(TOP).length}주제 · 주제별 QR 해설</small></div></div>
+  openSheet('도서 구매', `<div><div class="pop-hd"><div class="k">책으로 함께 보기</div><p>이 앱의 해설은 책의 주제마다 붙은 QR과 연결되어 있어요. 책으로 핵심을 정리하고, 앱으로 맥락을 채워 보세요.</p></div>
+   <div class="bookc"><div class="cv"><span class="s">한권으로 끝내는 핵심 교육학 노트</span><span class="wm">한끝<small>노트</small></span><span class="r">교육학</span></div><div class="bi"><span class="tag">본책</span><b>한끝노트 교육학</b><small>한권으로 끝내는 핵심 교육학 노트<br>8과목 · ${Object.keys(TOP).length}주제 · 주제별 QR 해설</small></div></div>
+   <div class="bookc"><div class="cv blk"><span class="wm">한끝</span><span class="r">교육학</span><span class="vt">기출분석</span></div><div class="bi"><span class="tag">기출</span><b>한끝 교육학 기출분석</b><small>2014~2027 교육학 논술 16회<br>시험지 단서 → 핵심답안 → 모범답안</small></div></div>
    <div class="ibox"><h3>구매처</h3><p class="soon">판매처가 정해지면 이곳에 구매 링크가 열립니다.</p></div>
-   <div style="height:22px"></div></div>`);
+   </div>`);
 }
 
 function viewSubject(code) {
