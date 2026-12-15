@@ -297,7 +297,13 @@ html,body{overscroll-behavior-x:none}
   .top .brand{margin-right:0}
   .side{display:flex;flex-direction:column;flex:none;width:300px;background:#fff;border-right:1px solid var(--ln);overflow:hidden;transition:width .28s ease,opacity .2s}
   body.sc .side{width:0;opacity:0;border-right:0}
-  .side .cats{display:none}
+  .cattabs{display:none}
+  body.sc .cattabs{display:flex}
+  .top .tbtn{margin-left:auto}
+  .side .cats{display:flex;flex:none;gap:4px;margin:14px 14px 4px;background:#eef0f4;border-radius:12px;padding:4px}
+  .side .cats button{flex:1;border:0;background:none;font-family:'Hahmlet',serif;font-weight:900;font-size:16px;color:#6b6f78;padding:8px 0;border-radius:9px;cursor:pointer;transition:background .2s,color .2s;white-space:nowrap}
+  .side .cats button:hover{color:#17181c}
+  .side .cats button.on{background:#fff;color:#17181c;box-shadow:0 1px 3px rgba(0,0,0,.12)}
   .snav{flex:1;min-height:0;overflow-y:auto;padding:6px 0 20px}
   .sn-hd{display:block;padding:14px 18px 10px;font-size:15.5px;font-weight:800;color:#17181c;text-decoration:none}
   .sn-hd small{display:block;font-size:12px;color:var(--mu);font-weight:600;margin-top:2px}
