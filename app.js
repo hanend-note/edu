@@ -1,6 +1,8 @@
 (function () {
-const { subjects: SUBJ, topics: TOP } = window.DATA;
-const SUB = Object.fromEntries(SUBJ.map(s => [s.code, s]));
+const SUBJ_E = window.DATA.subjects, PE = window.DATA_PE || { subjects: [], topics: {}, heads: {} }, SUBJ_P = PE.subjects, HEADS = PE.heads;
+const TOP = Object.assign({}, window.DATA.topics, PE.topics);
+const SUB = Object.fromEntries(SUBJ_E.concat(SUBJ_P).map(s => [s.code, s]));
+const fieldOf = sl => (TOP[sl] && TOP[sl].f) || 'edu';
 const app = document.getElementById('app');
 const TH = { ink: '#2a3f8f', accent: '#c0392b', fs: 21, sw: 1.3, roughness: 1.35, emphFill: '#ffe46b', fillStyle: 'zigzag', hachureGap: 6, text: '#2a2d35' };
 const IC = {
@@ -22,13 +24,14 @@ let CAT = store.get('cat', 'edu');
 const CATN = { edu: '교육학', pe: '전공체육' };
 const openSubs = new Set();
 let sideCur = '', pendingFade = false, welcomeNext = false;
-const TABC = { I: '#1f3a6e', A: '#c0392b', P: '#2e7d5b', E: '#e9a32c', Y: '#7b4ea0', S: '#d2691e', C: '#3b6fb6', G: '#6b6b6b' };
-const TABN = { I: '교수', A: '행정', P: '철학', E: '평가', Y: '심리', S: '사회', C: '과정', G: '상담' };
+const TABC = { I: '#1f3a6e', A: '#c0392b', P: '#2e7d5b', E: '#e9a32c', Y: '#7b4ea0', S: '#d2691e', C: '#3b6fb6', G: '#6b6b6b', PT: '#1f3a6e', PC: '#3b6fb6', PM: '#e9a32c', PP: '#c0392b', PB: '#2e7d5b', PL: '#7b4ea0', PS: '#d2691e', PH: '#6b6b6b' };
+const TABN = { I: '교수', A: '행정', P: '철학', E: '평가', Y: '심리', S: '사회', C: '과정', G: '상담', PT: '교수', PC: '과정', PM: '측정', PP: '생리', PB: '역학', PL: '심리', PS: '사회', PH: '사철' };
+const SUBJS = () => CAT == 'pe' ? SUBJ_P : SUBJ_E;
+const nTop = c => Object.values(TOP).filter(t => (t.f || 'edu') == c).length;
 const catBtns = cls => ['edu', 'pe'].map(c => `<button type="button" data-cat="${c}" class="${CAT == c ? 'on' : ''}">${CATN[c]}${cls && CAT == c ? '<em>지금 보는 중</em>' : ''}</button>`).join('');
 function sideNav() {
   const cats = `<div class="cats">${catBtns()}</div>`;
-  if (CAT == 'pe') return `<aside class="side">${cats}<div class="snav"><a class="sn-hd" href="#home">전공체육 개념 해설관<small>준비 중</small></a><div class="sn-soon">과목 색인을 준비하고 있어요.</div></div></aside>`;
-  return `<aside class="side">${cats}<div class="snav"><a class="sn-hd" href="#home">교육학 개념 해설관<small>${SUBJ.length}과목 · ${Object.keys(TOP).length}주제</small></a>${SUBJ.map(su => `<div class="sg${openSubs.has(su.code) ? ' open' : ''}" style="--c:${TABC[su.code]}"><button type="button" class="sgh" data-c="${su.code}"><span class="n">${String(su.no).padStart(2, '0')}</span><span class="nm">${esc(su.name)}</span><i>${su.topics.length}</i><svg class="ic cv" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><div class="sgl">${su.topics.map(sl => `<a href="#t-${sl}" class="${sl == sideCur ? 'on' : ''}"><span>${TOP[sl].no}</span>${esc(TOP[sl].title)}</a>`).join('')}</div></div>`).join('')}</div></aside>`;
+  return `<aside class="side">${cats}<div class="snav"><a class="sn-hd" href="#home">${CATN[CAT]} 개념 해설관<small>${SUBJS().length}과목 · ${nTop(CAT)}주제</small></a>${SUBJS().map(su => `<div class="sg${openSubs.has(su.code) ? ' open' : ''}" style="--c:${TABC[su.code]}"><button type="button" class="sgh" data-c="${su.code}"><span class="n">${String(su.no).padStart(2, '0')}</span><span class="nm">${esc(su.name)}</span><i>${su.topics.length}</i><svg class="ic cv" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><div class="sgl">${su.topics.map(sl => `<a href="#t-${sl}" class="${sl == sideCur ? 'on' : ''}"><span>${TOP[sl].no}</span>${esc(TOP[sl].title)}</a>`).join('')}</div></div>`).join('')}</div></aside>`;
 }
 function shell(tab, top, body, fade) {
   const old = app.querySelector('.snav'), sc = old ? old.scrollTop : null;
@@ -62,12 +65,13 @@ function row(sl) {
 
 function viewHome() {
   const fade = pendingFade; pendingFade = false;
-  const n = Object.keys(TOP).length;
   const body = CAT == 'pe'
-    ? `<div class="home-hd"><div class="k">한권으로 끝내는 핵심 전공체육 노트</div><h1>전공체육 개념 해설관</h1><p>전공체육 노트의 주제별 개념 해설을 준비하고 있어요.</p></div><div class="soonbox"><div class="pen">곧 열려요</div><p>책이 나오면 이곳에 과목 색인과 주제별 해설이 채워집니다. 그동안 교육학 개념 해설관을 먼저 둘러보세요.</p><button type="button" class="gobtn" data-cat="edu">교육학으로 가기</button></div>`
-    : `<div class="home-hd"><div class="k">한권으로 끝내는 핵심 교육학 노트</div><h1>교육학 개념 해설관</h1><p>${SUBJ.length}과목 · ${n}주제. 노트의 주제 옆 QR을 찍거나 아래에서 과목을 고르세요.</p></div>
+    ? `<div class="home-hd"><div class="k">한끝 전공체육 기출분석</div><h1>전공체육 개념 해설관</h1><p>${SUBJ_P.length}과목 · ${nTop('pe')}주제. 책의 개념 정리 옆 QR을 찍거나 아래에서 과목을 고르세요.</p></div>
    <a class="sbox" href="#search" style="text-decoration:none">${IC.search}<span>주제, 인물, 키워드 검색</span></a>
-   <div class="ixl">${SUBJ.map(ixRow).join('')}</div>`;
+   <div class="ixl">${SUBJ_P.map(ixRow).join('')}</div>`
+    : `<div class="home-hd"><div class="k">한권으로 끝내는 핵심 교육학 노트</div><h1>교육학 개념 해설관</h1><p>${SUBJ_E.length}과목 · ${nTop('edu')}주제. 노트의 주제 옆 QR을 찍거나 아래에서 과목을 고르세요.</p></div>
+   <a class="sbox" href="#search" style="text-decoration:none">${IC.search}<span>주제, 인물, 키워드 검색</span></a>
+   <div class="ixl">${SUBJ_E.map(ixRow).join('')}</div>`;
   sideCur = '';
   shell('toc', topBar(''), `<div class="scroll">${body}<div style="height:22px"></div></div>`, fade);
   if (welcomeNext) { welcomeNext = false; setTimeout(showWelcome, 450); }
@@ -151,6 +155,7 @@ function viewBuy() {
 
 function viewSubject(code) {
   const s = SUB[code]; if (!s) return viewHome();
+  const fc = code.length == 2 ? 'pe' : 'edu'; if (CAT != fc) { CAT = fc; store.set('cat', fc); }
   shell('toc', topBar('#home'), `<div class="scroll"><div class="sub-hd"><div class="k">${String(s.no).padStart(2, '0')} ${esc(s.en)}</div><h1>${esc(s.name)}</h1><p>${esc(s.intro)}</p></div>
    <div class="lst">${s.topics.map(row).join('')}</div></div>`);
 }
@@ -160,8 +165,8 @@ function viewSearch(qs) {
   const inp = document.getElementById('q'), res = document.getElementById('res');
   const run = () => {
     const q = inp.value.trim().toLowerCase().replace(/\s+/g, '');
-    if (!q) { res.innerHTML = '<div class="empty">예: 가네, ARCS, 직소, 형성평가</div>'; return; }
-    const hit = Object.entries(TOP).filter(([sl, t]) => (t.title + t.en + t.who + t.keys.join('')).toLowerCase().replace(/\s+/g, '').includes(q)).map(([sl]) => sl);
+    if (!q) { res.innerHTML = (CAT == 'pe' ? '<div class="empty">예: 포괄형, 젖산, 각운동량, 신뢰도</div>' : '<div class="empty">예: 가네, ARCS, 직소, 형성평가</div>'); return; }
+    const hit = Object.entries(TOP).filter(([sl, t]) => (t.f || 'edu') == CAT && (t.title + t.en + t.who + t.keys.join('')).toLowerCase().replace(/\s+/g, '').includes(q)).map(([sl]) => sl);
     res.innerHTML = hit.length ? hit.map(row).join('') : '<div class="empty">찾는 주제가 없어요.</div>';
   };
   inp.oninput = run; run(); inp.focus();
@@ -179,14 +184,14 @@ function cardsOf(t) {
   C.push(['예시', w.ex ? w.ex.h : '교실 예시', w.ex ? w.ex.rows.map(r => `<div class="exrow"><span class="L" style="${r[0].length > 2 ? 'width:auto;font-size:21px;min-width:30px' : ''}">${r[0]}</span><p>${r[1]}</p></div>`).join('') : pend]);
   const conf = t.conf.map(c => `<div class="conf"><div class="t">${c[0]}</div><p>${c[1].replace(/ \/ /g, '<br>')}</p></div>`).join('');
   C.push(['헷갈림', '이것만은 구별하자', (conf || '') + (w.trap ? w.trap.map(p => `<p style="margin-top:14px">${p}</p>`).join('') : '') || '<div class="pending">이 주제에는 따로 정리한 헷갈림 포인트가 없어요.</div>']);
-  const yrs = t.years.length ? `<div class="yrs">${t.years.map(y => `<span>${esc(y.replace(/-(\d+)$/, ' $1번'))}</span>`).join('')}</div>` : '<p style="color:var(--mu)">아직 출제되지 않은 주제예요.</p>';
+  const yrs = t.f == 'pe' ? `<p style="color:var(--mu);font-size:14px;margin-bottom:6px">책에서 이 주제를 다룬 문항 ${t.years.length}개 (최근 순)</p>` : t.years.length ? `<div class="yrs">${t.years.map(y => `<span>${esc(y.replace(/-(\d+)$/, ' $1번'))}</span>`).join('')}</div>` : '<p style="color:var(--mu)">아직 출제되지 않은 주제예요.</p>';
   C.push(['기출', '시험에는 이렇게 나왔다', yrs + t.exams.map(x => `<div class="ex"><span class="y">${esc(x[0])}</span>${x[1]}</div>`).join('') + (w.rel && w.rel.length ? `<div class="rel"><div class="t">함께 보면 좋은 개념</div>${w.rel.map(r => r[1] ? `<a class="rl" href="#t-${r[1]}">${esc(r[0])}<span>${esc(SUB[TOP[r[1]].s].name)} ›</span></a>` : '').join('')}</div>` : '')]);
   return C;
 }
 
 function viewTopic(sl, startCard) {
   const t = TOP[sl]; if (!t) return viewHome();
-  lastTopic = sl; store.set('last', sl); sideCur = sl; openSubs.add(t.s); if (CAT != 'edu') { CAT = 'edu'; store.set('cat', 'edu'); }
+  lastTopic = sl; store.set('last', sl); sideCur = sl; openSubs.add(t.s); { const fc = fieldOf(sl); if (CAT != fc) { CAT = fc; store.set('cat', fc); } }
   const hist = store.get('hist', []).filter(x => x != sl); hist.unshift(sl); store.set('hist', hist.slice(0, 12));
   const s = SUB[t.s], C = cardsOf(t);
   shell('topic', topBar('#s-' + t.s), `
@@ -251,12 +256,14 @@ function loadJsQR() {
 function qrTarget(txt) {
   const m = /#t-([a-z0-9-]+?)(?:--\d+)?$/.exec(txt || '');
   if (m && TOP[m[1]]) return '#t-' + m[1];
+  const q = /#q-([a-z0-9]+)$/.exec(txt || '');
+  if (q && HEADS[q[1]]) return '#q-' + q[1];
   return null;
 }
 async function openScanner() {
   const ov = document.createElement('div');
   ov.className = 'scan';
-  ov.innerHTML = `<video playsinline muted></video><div class="frame"></div><div class="msg">노트의 QR 코드를 네모 안에 비춰 주세요</div><button type="button" class="x">닫기</button>`;
+  ov.innerHTML = `<video playsinline muted></video><div class="frame"></div><div class="msg">책의 QR 코드를 네모 안에 비춰 주세요</div><button type="button" class="x">닫기</button>`;
   document.body.appendChild(ov);
   const video = ov.querySelector('video'), msg = ov.querySelector('.msg');
   let stream = null, raf = 0, alive = true, det = null;
@@ -313,6 +320,16 @@ function viewMemo() {
   if (ta) ta.oninput = () => { const m = store.get('memos', {}); m[lastTopic] = ta.value; store.set('memos', m); document.getElementById('sv').textContent = '저장됨'; };
 }
 
+function viewHub(k) {
+  const hd = HEADS[k]; if (!hd) return viewHome();
+  const sl = hd.s.filter(x => TOP[x]);
+  if (sl.length == 1) { location.replace('#t-' + sl[0]); return; }
+  if (CAT != 'pe') { CAT = 'pe'; store.set('cat', 'pe'); }
+  sideCur = '';
+  shell('toc', topBar('#home'), `<div class="scroll"><div class="sub-hd hub"><div class="k">${esc(hd.l)} · 책 p.${hd.p}</div><h1>${esc(hd.t)}</h1><p>이 문항의 개념 정리에는 아래 ${sl.length}개 주제가 함께 들어 있어요. 더 알고 싶은 개념을 골라 보세요.</p></div>
+   <div class="lst">${sl.map(x => row(x).replace('<span class="n">', `<span class="n" style="color:${TABC[TOP[x].s]}">`).replace('</b><small>', `</b><small>${esc(SUB[TOP[x].s].name)} · `)).join('')}</div></div>`);
+}
+
 function route() {
   if (scanStop) scanStop();
   const h = decodeURIComponent(location.hash.replace(/^#\/?/, ''));
@@ -320,6 +337,7 @@ function route() {
   let m;
   if ((m = h.match(/^t[-\/](.+?)(?:--(\d+)|\/(\d+))?$/))) return viewTopic(m[1], +(m[2] || m[3]) || 1);
   if ((m = h.match(/^s[-\/](\w+)$/))) return viewSubject(m[1]);
+  if ((m = h.match(/^q-([a-z0-9]+)$/))) return viewHub(m[1]);
   if (h == 'search') return viewSearch('');
   if (h == 'qr') return viewQR();
   if (h == 'memo') return viewMemo();
