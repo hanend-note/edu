@@ -18,13 +18,41 @@ const stars = n => '<span class="st">' + '★'.repeat(n) + '<i>' + '★'.repeat(
 const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem('hk:' + k)) ?? d; } catch (e) { return d; } }, set: (k, v) => { try { localStorage.setItem('hk:' + k, JSON.stringify(v)); } catch (e) { } } };
 let lastTopic = store.get('last', '');
 
-function shell(tab, top, body) {
-  app.innerHTML = `${top}<div class="view">${body}</div>
-  <nav class="tabbar"><a href="#home" class="${tab == 'toc' ? 'on' : ''}">${IC.menu}목차</a><a href="${lastTopic ? '#t-' + lastTopic : '#home'}" class="${tab == 'topic' ? 'on' : ''}">${IC.book}해설</a><a href="#qr" class="${tab == 'qr' ? 'on' : ''}">${IC.qr}QR 찍기</a><a href="#memo" class="${tab == 'memo' ? 'on' : ''}">${IC.pen}내 메모</a></nav>`;
-}
-const topBar = (back) => `<div class="top">${back ? `<a class="bkb" href="${back}" aria-label="뒤로">${IC.back}</a>` : ''}<a class="brand" href="#home"><img src="img/icon-64.png" alt=""><span class="wm">한끝<small>노트</small></span></a><span class="tbtn"><a href="#install">${IC.dl}앱 설치</a><a href="#buy" class="buy">${IC.cart}도서 구매</a></span></div>`;
+let CAT = store.get('cat', 'edu');
+const CATN = { edu: '교육학', pe: '전공체육' };
+const openSubs = new Set();
+let sideCur = '', pendingFade = false, welcomeNext = false;
 const TABC = { I: '#1f3a6e', A: '#c0392b', P: '#2e7d5b', E: '#e9a32c', Y: '#7b4ea0', S: '#d2691e', C: '#3b6fb6', G: '#6b6b6b' };
 const TABN = { I: '교수', A: '행정', P: '철학', E: '평가', Y: '심리', S: '사회', C: '과정', G: '상담' };
+const catBtns = cls => ['edu', 'pe'].map(c => `<button type="button" data-cat="${c}" class="${CAT == c ? 'on' : ''}">${CATN[c]}${cls && CAT == c ? '<em>지금 보는 중</em>' : ''}</button>`).join('');
+function sideNav() {
+  const cats = `<div class="cats">${catBtns()}</div>`;
+  if (CAT == 'pe') return `<aside class="side">${cats}<div class="snav"><a class="sn-hd" href="#home">전공체육 개념 해설관<small>준비 중</small></a><div class="sn-soon">과목 색인을 준비하고 있어요.</div></div></aside>`;
+  return `<aside class="side">${cats}<div class="snav"><a class="sn-hd" href="#home">교육학 개념 해설관<small>${SUBJ.length}과목 · ${Object.keys(TOP).length}주제</small></a>${SUBJ.map(su => `<div class="sg${openSubs.has(su.code) ? ' open' : ''}" style="--c:${TABC[su.code]}"><button type="button" class="sgh" data-c="${su.code}"><span class="n">${String(su.no).padStart(2, '0')}</span><span class="nm">${esc(su.name)}</span><i>${su.topics.length}</i><svg class="ic cv" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><div class="sgl">${su.topics.map(sl => `<a href="#t-${sl}" class="${sl == sideCur ? 'on' : ''}"><span>${TOP[sl].no}</span>${esc(TOP[sl].title)}</a>`).join('')}</div></div>`).join('')}</div></aside>`;
+}
+function shell(tab, top, body, fade) {
+  const old = app.querySelector('.snav'), sc = old ? old.scrollTop : null;
+  app.innerHTML = `${top}<div class="main">${sideNav()}<div class="view${fade ? ' fi' : ''}">${body}</div></div>
+  <nav class="tabbar"><a href="#home" class="${tab == 'toc' ? 'on' : ''}">${IC.menu}목차</a><a href="${lastTopic ? '#t-' + lastTopic : '#home'}" class="${tab == 'topic' ? 'on' : ''}">${IC.book}해설</a><a href="#qr" class="${tab == 'qr' ? 'on' : ''}">${IC.qr}QR 찍기</a><a href="#memo" class="${tab == 'memo' ? 'on' : ''}">${IC.pen}내 메모</a></nav>`;
+  const sn = app.querySelector('.snav');
+  if (sn && sc != null) sn.scrollTop = sc;
+  else if (sn) { const on = sn.querySelector('a.on'); if (on) sn.scrollTop = Math.max(0, on.offsetTop - sn.clientHeight / 2); }
+  app.querySelectorAll('.sgh').forEach(bt => bt.onclick = () => { const c = bt.dataset.c; if (openSubs.has(c)) openSubs.delete(c); else openSubs.add(c); bt.parentNode.classList.toggle('open'); });
+  app.querySelectorAll('[data-cat]').forEach(bt => bt.onclick = e => { e.preventDefault(); e.stopPropagation(); setCat(bt.dataset.cat); });
+  const dd = app.querySelector('.catdd');
+  if (dd) dd.querySelector('.ddb').onclick = e => { e.stopPropagation(); dd.classList.toggle('open'); };
+  const tg = app.querySelector('.sidetg');
+  if (tg) tg.onclick = () => { const v = !document.body.classList.contains('sc'); document.body.classList.toggle('sc', v); store.set('sc', v); };
+}
+document.addEventListener('click', () => { const dd = document.querySelector('.catdd.open'); if (dd) dd.classList.remove('open'); });
+if (store.get('sc', false)) document.body.classList.add('sc');
+function setCat(c, fromSelect) {
+  CAT = c; store.set('cat', c);
+  if (fromSelect) welcomeNext = true;
+  pendingFade = true;
+  if (location.hash == '#home') route(); else location.hash = '#home';
+}
+const topBar = (back) => `<div class="top"><button type="button" class="sidetg" aria-label="목록 접기·펴기"><svg class="ic" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M9.5 4.5v15"/></svg></button>${back ? `<a class="bkb" href="${back}" aria-label="뒤로">${IC.back}</a>` : ''}<a class="brand" href="#home"><img src="img/icon-64.png" alt=""><span class="wm">한끝<small>노트</small></span></a><span class="cattabs">${catBtns()}</span><span class="tbtn"><span class="catdd"><button type="button" class="ddb">${IC.menu}${CATN[CAT]}</button><span class="ddm">${catBtns(true)}</span></span><a href="#install">${IC.dl}앱 설치</a><a href="#buy" class="buy">${IC.cart}도서 구매</a></span></div>`;
 const ixRow = s => `<a href="#s-${s.code}" style="--c:${TABC[s.code] || 'var(--ink)'}"><span class="n">${String(s.no).padStart(2, '0')}</span><span class="tt"><b>${esc(s.name)}</b><small>${esc(s.en)} · ${s.topics.length}주제</small></span><span class="tb">${TABN[s.code] || esc(s.name)}</span></a>`;
 
 function row(sl) {
@@ -32,16 +60,30 @@ function row(sl) {
   return `<a href="#t-${sl}"><span class="n">${t.no}</span><span class="tt"><b>${esc(t.title)}</b><small>${stars(t.star)} · ${t.years.length ? t.years.length + '회 출제' : '미출제'}</small></span><span class="rt"><span class="dot ${t.web ? '' : 'off'}"></span>${t.web ? '해설' : '준비 중'}</span></a>`;
 }
 
-function viewHome(cat) {
-  const fade = !!cat && !!document.querySelector('.binder');
-  cat = cat || store.get('cat', 'edu'); store.set('cat', cat);
+function viewHome() {
+  const fade = pendingFade; pendingFade = false;
   const n = Object.keys(TOP).length;
-  const paper = cat == 'pe'
-    ? `<div class="ph"><div class="k">한권으로 끝내는 핵심 노트</div><h2>전공체육 개념 해설관</h2><p>준비 중</p></div><div class="soonbox"><div class="pen">곧 열려요</div><p>전공체육 노트의 개념 해설을 준비하고 있어요. 책이 나오면 이 칸막이에 과목 색인이 채워집니다.</p></div>`
-    : `<div class="ph"><div class="k">한권으로 끝내는 핵심 노트</div><h2>교육학 개념 해설관</h2><p>${SUBJ.length}과목 · ${n}주제</p></div><div class="ixl">${SUBJ.map(ixRow).join('')}</div>`;
-  shell('toc', topBar(''), `<div class="scroll">
-   <a class="sbox" href="#search" style="text-decoration:none;margin-top:14px">${IC.search}<span>주제, 인물, 키워드 검색</span></a>
-   <div class="binder"><div class="ftabs"><a href="#home-edu" class="${cat == 'edu' ? 'on' : ''}">교육학</a><a href="#home-pe" class="${cat == 'pe' ? 'on' : ''}">전공체육</a></div><div class="paper${fade ? ' fi' : ''}">${paper}</div></div><div style="height:22px"></div></div>`);
+  const body = CAT == 'pe'
+    ? `<div class="home-hd"><div class="k">한권으로 끝내는 핵심 전공체육 노트</div><h1>전공체육 개념 해설관</h1><p>전공체육 노트의 주제별 개념 해설을 준비하고 있어요.</p></div><div class="soonbox"><div class="pen">곧 열려요</div><p>책이 나오면 이곳에 과목 색인과 주제별 해설이 채워집니다. 그동안 교육학 개념 해설관을 먼저 둘러보세요.</p><button type="button" class="gobtn" data-cat="edu">교육학으로 가기</button></div>`
+    : `<div class="home-hd"><div class="k">한권으로 끝내는 핵심 교육학 노트</div><h1>교육학 개념 해설관</h1><p>${SUBJ.length}과목 · ${n}주제. 노트의 주제 옆 QR을 찍거나 아래에서 과목을 고르세요.</p></div>
+   <a class="sbox" href="#search" style="text-decoration:none">${IC.search}<span>주제, 인물, 키워드 검색</span></a>
+   <div class="ixl">${SUBJ.map(ixRow).join('')}</div>`;
+  sideCur = '';
+  shell('toc', topBar(''), `<div class="scroll">${body}<div style="height:22px"></div></div>`, fade);
+  if (welcomeNext) { welcomeNext = false; setTimeout(showWelcome, 450); }
+}
+
+function viewSelect() {
+  app.innerHTML = `<div class="sel"><div class="sel-hd"><img src="img/icon-64.png" alt=""><span class="wm">한끝<small>노트</small></span></div><p class="sel-q">어느 해설관으로 들어갈까요?</p>
+   <div class="sel-grid">
+    <button type="button" class="selc edu" data-go="edu"><span class="bg" style="background-image:url(img/sel-edu.png)"></span><span class="t">교육학</span><span class="s">8과목 · ${Object.keys(TOP).length}주제</span><span class="ar">들어가기 ›</span></button>
+    <button type="button" class="selc pe" data-go="pe"><span class="bg" style="background-image:url(img/sel-pe.png)"></span><span class="t">전공체육</span><span class="s">준비 중</span><span class="ar">들어가기 ›</span></button>
+   </div></div>`;
+  app.querySelectorAll('.selc').forEach(bt => bt.onclick = () => {
+    if (bt.classList.contains('go')) return;
+    bt.classList.add('go'); app.querySelector('.sel').classList.add('leaving');
+    setTimeout(() => setCat(bt.dataset.go, true), 380);
+  });
 }
 
 let sheetEl = null;
@@ -144,7 +186,7 @@ function cardsOf(t) {
 
 function viewTopic(sl, startCard) {
   const t = TOP[sl]; if (!t) return viewHome();
-  lastTopic = sl; store.set('last', sl);
+  lastTopic = sl; store.set('last', sl); sideCur = sl; openSubs.add(t.s); if (CAT != 'edu') { CAT = 'edu'; store.set('cat', 'edu'); }
   const hist = store.get('hist', []).filter(x => x != sl); hist.unshift(sl); store.set('hist', hist.slice(0, 12));
   const s = SUB[t.s], C = cardsOf(t);
   shell('topic', topBar('#s-' + t.s), `
@@ -283,14 +325,14 @@ function route() {
   if (h == 'memo') return viewMemo();
   if (h == 'install') return viewInstall();
   if (h == 'buy') return viewBuy();
-  if (h == 'home-pe') return viewHome('pe');
-  if (h == 'home-edu') return viewHome('edu');
-  viewHome();
+  if (h == 'home-pe' || h == 'home-edu') { CAT = h.slice(5); store.set('cat', CAT); return viewHome(); }
+  if (h == 'home') return viewHome();
+  viewSelect();
 }
 window.addEventListener('hashchange', () => { inApp = true; route(); });
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.__bip = e; if (location.hash == '#install') route(); });
 (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
+  if (location.hash == '#home') setTimeout(showWelcome, Math.max(300, 2800 - performance.now()));
   route();
-  if (/^#?(home(-edu|-pe)?)?$/.test(location.hash)) setTimeout(showWelcome, Math.max(300, 2800 - performance.now()));
 });
 })();
