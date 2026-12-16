@@ -392,3 +392,4 @@ html,body{overscroll-behavior-x:none}
 @media (min-width:900px){.scroll>.ex-s,.scroll>.ex-f,.scroll>.ex-l{max-width:860px;margin-left:auto;margin-right:auto}}
 .ex-y .tt small em.lv{font-style:normal;color:var(--red);font-weight:700}
 .ex-s h2.ch.stk{display:flex;align-items:center}.ex-s h2.stk .cut{display:inline-flex;flex-direction:column;line-height:1.25;margin-left:7px}.ex-s h2.stk .cut i{display:none}
+.ex-m .h .lv{color:var(--red);white-space:nowrap}

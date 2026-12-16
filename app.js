@@ -363,8 +363,8 @@ function viewExamYear(f, y) {
     <div class="ex-bl"><span class="cS">상 ${T.s}점 · ${pc(T.s)}%</span><span class="cM">중 ${T.m}점 · ${pc(T.m)}%</span><span class="cH">하 ${T.h}점 · ${pc(T.h)}%</span><span class="tt">${T.t}점 만점</span></div>
     <table class="ex-t"><thead><tr><th>과목</th><th class="s">상</th><th>중</th><th class="h">하</th><th>합계</th></tr></thead><tbody>${rows}<tr class="sum"><td class="nm">합계</td><td class="v s">${T.s}</td><td class="v">${T.m}</td><td class="v">${T.h}</td><td class="t">${T.t}</td></tr></tbody></table>
     <ul class="ex-c">${crit}</ul></section>
-   <section class="ex-s"><h2 class="ch">급식대장의 ${y}학년도 난이도 총평${cut}</h2><div class="ex-lv">체감 난이도 <b>${d.level}</b>${d.need ? ` · 교육학 합격권 <b>${d.need}점</b>` : ''}</div>
-    <div class="ex-m"><div class="h">✎ ${esc(d.head)}</div>${d.paras.map(p => `<p>${p}</p>`).join('')}</div>
+   <section class="ex-s"><h2 class="ch">급식대장의 ${y}학년도 난이도 총평${cut}</h2>${d.need ? `<div class="ex-lv">교육학 합격권 <b>${d.need}점</b></div>` : ''}
+    <div class="ex-m"><div class="h">✎ ${esc(d.head)} <span class="lv">(체감 난이도 ${d.level})</span></div>${d.paras.map(p => `<p>${p}</p>`).join('')}</div>
     <div class="ex-w"><b>※ 주의</b>정답, 배점, 난이도 총평은 저자 급식대장의 분석에 근거한 내용입니다. 한국교육과정평가원은 최종 확정 답안을 공개하지 않기 때문에 공식 자료가 아닙니다.</div>
     <div class="ex-buy"><span>*위와 같이 분석된 내용을 바탕으로 한끝 노트에서 학습하실 수 있습니다.</span><a href="#buy">${IC.cart}도서구매하기</a></div></section><div style="height:26px"></div></div>`, true);
   exFit();
