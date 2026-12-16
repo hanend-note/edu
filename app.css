@@ -390,6 +390,7 @@ html,body{overscroll-behavior-x:none}
 .ex-buy a{flex:none;display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;color:#fff;background:var(--red);border-radius:16px;padding:6px 14px;text-decoration:none;transition:filter .15s}
 .ex-buy a:hover{filter:brightness(1.08)}.ex-buy a .ic{width:16px;height:16px}
 @media (min-width:900px){.scroll>.ex-s,.scroll>.ex-f,.scroll>.ex-l{max-width:860px;margin-left:auto;margin-right:auto}}
-.ex-y .tt small em.lv{font-style:normal;color:var(--red);font-weight:700}
+.ex-y .tt small em.lv{font-style:normal;color:var(--tx);font-weight:700}
 .ex-s h2.ch.stk{display:flex;align-items:center}.ex-s h2.stk .cut{display:inline-flex;flex-direction:column;line-height:1.25;margin-left:7px}.ex-s h2.stk .cut i{display:none}
-.ex-m .h .lv{color:var(--red);white-space:nowrap}
+.ex-m .h .lv{color:var(--tx);white-space:nowrap}
+b.lvS{color:#c0392b!important}b.lvM{color:#1f66d1!important}.ex-y .tt small b{display:inline;font-size:inherit;line-height:inherit}b.lvH{color:#2e8b4e!important}.ex-m .h .lv b{font-weight:400}

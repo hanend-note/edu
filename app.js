@@ -339,9 +339,10 @@ function viewExam(f) {
   f = exField(f); sideCur = '';
   const D = EX[f];
   const lst = EXY.map(y => { const d = D[y], ok = !!d;
-    return `<a class="ex-y${ok ? '' : ' off'}" href="${ok ? `#exam-${f}-${y}` : 'javascript:void 0'}"><span class="yy">${y}<small>학년도</small></span><span class="tt">${ok ? `<b>${esc(d.head)}</b><small><em class="lv">체감 난이도 ${d.level}</em><br>상(변별) ${d.tot.s}점 · 중(적용) ${d.tot.m}점 · 하(맞춰야만 하는 점수) ${d.tot.h}점${d.cut ? `<br>최저컷 ${d.cut.l} · 최고컷 ${d.cut.h}` : ''}${d.need ? `<br>합격권 ${d.need}점` : ''}</small>` : '<b class="soon">분석 준비 중</b>'}</span><span class="ar">${ok ? '›' : ''}</span></a>`; }).join('');
+    return `<a class="ex-y${ok ? '' : ' off'}" href="${ok ? `#exam-${f}-${y}` : 'javascript:void 0'}"><span class="yy">${y}<small>학년도</small></span><span class="tt">${ok ? `<b>${esc(d.head)}</b><small><em class="lv">체감 난이도 ${lvC(d.level)}</em><br><b class="lvS">상</b>(변별) ${d.tot.s}점 · <b class="lvM">중</b>(적용) ${d.tot.m}점 · <b class="lvH">하</b>(맞춰야만 하는 점수) ${d.tot.h}점${d.cut ? `<br>최저컷 ${d.cut.l} · 최고컷 ${d.cut.h}` : ''}${d.need ? `<br>합격권 ${d.need}점` : ''}</small>` : '<b class="soon">분석 준비 중</b>'}</span><span class="ar">${ok ? '›' : ''}</span></a>`; }).join('');
   shell('exam', topBar(''), `<div class="scroll"><div class="home-hd"><div class="k">급식대장의 학년도별 기출분석</div><h1>${CATN[f]} 기출분석</h1><p>2027~2014학년도 ${f == 'pe' ? '전공체육(80점)' : '교육학 논술(20점)'}의 과목별 배점·난이도와 총평. 학년도를 눌러 들어가 보세요.</p></div>${exTabs(f)}<div class="ex-l">${lst}</div><div style="height:22px"></div></div>`);
 }
+const lvC = l => [...String(l)].map(ch => `<b class="lv${{'상': 'S', '중': 'M', '하': 'H'}[ch] || ''}">${ch}</b>`).join('');
 function exFit() {
   const h = app.querySelector('.ex-s h2.ch'); if (!h) return;
   const c = h.querySelector('.cut'), W = h.clientWidth; let f = 17.5, g = 12;
@@ -364,7 +365,7 @@ function viewExamYear(f, y) {
     <table class="ex-t"><thead><tr><th>과목</th><th class="s">상</th><th>중</th><th class="h">하</th><th>합계</th></tr></thead><tbody>${rows}<tr class="sum"><td class="nm">합계</td><td class="v s">${T.s}</td><td class="v">${T.m}</td><td class="v">${T.h}</td><td class="t">${T.t}</td></tr></tbody></table>
     <ul class="ex-c">${crit}</ul></section>
    <section class="ex-s"><h2 class="ch">급식대장의 ${y}학년도 난이도 총평${cut}</h2>${d.need ? `<div class="ex-lv">교육학 합격권 <b>${d.need}점</b></div>` : ''}
-    <div class="ex-m"><div class="h">✎ ${esc(d.head)} <span class="lv">(체감 난이도 ${d.level})</span></div>${d.paras.map(p => `<p>${p}</p>`).join('')}</div>
+    <div class="ex-m"><div class="h">✎ ${esc(d.head)} <span class="lv">(체감 난이도 ${lvC(d.level)})</span></div>${d.paras.map(p => `<p>${p}</p>`).join('')}</div>
     <div class="ex-w"><b>※ 주의</b>정답, 배점, 난이도 총평은 저자 급식대장의 분석에 근거한 내용입니다. 한국교육과정평가원은 최종 확정 답안을 공개하지 않기 때문에 공식 자료가 아닙니다.</div>
     <div class="ex-buy"><span>*위와 같이 분석된 내용을 바탕으로 한끝 노트에서 학습하실 수 있습니다.</span><a href="#buy">${IC.cart}도서구매하기</a></div></section><div style="height:26px"></div></div>`, true);
   exFit();
