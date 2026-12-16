@@ -81,8 +81,8 @@ function viewHome() {
 function viewSelect() {
   app.innerHTML = `<div class="sel"><div class="sel-hd"><img src="img/icon-64.png" alt=""><span class="wm">한끝<small>노트</small></span></div><p class="sel-q">어느 해설관으로 들어갈까요?</p>
    <div class="sel-grid">
-    <button type="button" class="selc edu" data-go="edu"><span class="bg" style="background-image:url(img/sel-edu.png)"></span><span class="t">교육학</span><span class="s">8과목 · ${Object.keys(TOP).length}주제</span><span class="ar">들어가기 ›</span></button>
-    <button type="button" class="selc pe" data-go="pe"><span class="bg" style="background-image:url(img/sel-pe.png)"></span><span class="t">전공체육</span><span class="s">준비 중</span><span class="ar">들어가기 ›</span></button>
+    <button type="button" class="selc edu" data-go="edu"><span class="bg" style="background-image:url(img/sel-edu.png)"></span><span class="t">교육학</span><span class="s">${SUBJ_E.length}과목 · ${nTop('edu')}주제</span><span class="ar">들어가기 ›</span></button>
+    <button type="button" class="selc pe" data-go="pe"><span class="bg" style="background-image:url(img/sel-pe.png)"></span><span class="t">전공체육</span><span class="s">${SUBJ_P.length}과목 · ${nTop('pe')}주제</span><span class="ar">들어가기 ›</span></button>
    </div></div>`;
   app.querySelectorAll('.selc').forEach(bt => bt.onclick = () => {
     if (bt.classList.contains('go')) return;
