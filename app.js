@@ -332,14 +332,14 @@ function viewHub(k) {
 }
 
 const EX = window.DATA_EXAM || { pe: {}, edu: {}, crit: [] };
-const EXY = []; for (let y = 2027; y >= 2014; y--) EXY.push(y);
+const exSfx = (f, k) => { const d = EX[f][k]; return d && d.label && d.label.includes(' ') ? d.label.split(' ')[1] : ''; };
 function exField(f) { if (f && f != CAT) { CAT = f; store.set('cat', f); } return CAT; }
-function exTabs(f, y) { return `<div class="ex-f">${['edu', 'pe'].map(c => `<a href="#exam${y ? '-' + c + '-' + y : '-' + c}" class="${f == c ? 'on' : ''}">${CATN[c]}</a>`).join('')}</div>`; }
+function exTabs(f, y) { return `<div class="ex-f">${['edu', 'pe'].map(c => `<a href="#exam${y ? '-' + c + '-' + (EX[c][y] ? y : String(y).slice(0, 4)) : '-' + c}" class="${f == c ? 'on' : ''}">${CATN[c]}</a>`).join('')}</div>`; }
 function viewExam(f) {
   f = exField(f); sideCur = '';
   const D = EX[f];
-  const lst = EXY.map(y => { const d = D[y], ok = !!d;
-    return ok ? `<div class="ex-y" data-y="${y}" role="button" tabindex="0"><span class="yy">${y}<small>학년도</small></span><span class="tt"><span class="cta">기출분석 확인하기</span><span class="det"><span class="in"><b>${esc(d.head)}</b><small><em class="lv">체감 난이도 ${lvC(d.level)}</em><br><b class="lvS">상</b>(변별) ${d.tot.s}점 · <b class="lvM">중</b>(적용) ${d.tot.m}점 · <b class="lvH">하</b>(맞춰야만 하는 점수) ${d.tot.h}점${d.cut ? `<br>최저컷 ${d.cut.l} · 최고컷 ${d.cut.h}` : ''}${d.need ? `<br>합격권 ${d.need}점` : ''}</small></span></span></span><a class="ar" href="#exam-${f}-${y}" aria-label="${y}학년도 자세히 보기">›</a></div>` : `<div class="ex-y off"><span class="yy">${y}<small>학년도</small></span><span class="tt"><b class="soon">분석 준비 중</b></span></div>`; }).join('');
+  const lst = (EX.order[f] || []).map(y => { const d = D[y], ok = !!d, sx = exSfx(f, y), y4 = String(y).slice(0, 4);
+    return ok ? `<div class="ex-y" data-y="${y}" role="button" tabindex="0"><span class="yy">${y4}<small>학년도${sx ? ' ' + sx : ''}</small></span><span class="tt"><span class="cta">기출분석 확인하기</span><span class="det"><span class="in"><b>${esc(d.head)}</b><small><em class="lv">체감 난이도 ${lvC(d.level)}</em><br><b class="lvS">상</b>(변별) ${d.tot.s}점 · <b class="lvM">중</b>(적용) ${d.tot.m}점 · <b class="lvH">하</b>(맞춰야만 하는 점수) ${d.tot.h}점${d.cut ? `<br>최저컷 ${d.cut.l} · 최고컷 ${d.cut.h}` : ''}${d.need ? `<br>합격권 ${d.need}점` : ''}</small></span></span></span><a class="ar" href="#exam-${f}-${y}" aria-label="${y4}학년도 ${sx} 자세히 보기">›</a></div>` : `<div class="ex-y off"><span class="yy">${y4}<small>학년도</small></span><span class="tt"><b class="soon">분석 준비 중</b></span></div>`; }).join('');
   shell('exam', topBar(''), `<div class="scroll"><div class="home-hd"><div class="k">급식대장의 학년도별 기출분석</div><h1>${CATN[f]} 기출분석</h1><p>2027~2014학년도 ${f == 'pe' ? '전공체육(80점)' : '교육학 논술(20점)'}의 과목별 배점·난이도와 총평. 학년도를 누르면 요약이 펼쳐지고, 한 번 더 누르면 자세한 분석이 열려요.</p></div>${exTabs(f)}<div class="ex-l">${lst}</div><div style="height:22px"></div></div>`);
   app.querySelectorAll('.ex-y[data-y]').forEach(el => {
     const go = () => { location.hash = '#exam-' + f + '-' + el.dataset.y; };
@@ -359,17 +359,18 @@ window.addEventListener('resize', () => { if (/^#exam-/.test(location.hash)) exF
 function viewExamYear(f, y) {
   f = exField(f); sideCur = '';
   const d = EX[f][y]; if (!d) return viewExam(f);
+  const sx = exSfx(f, y), y4 = String(y).slice(0, 4);
   const rows = d.rows.map(r => `<tr><td class="nm">${esc(r.n)}</td><td class="v s">${r.s || '-'}</td><td class="v">${r.m || '-'}</td><td class="v">${r.h || '-'}</td><td class="t">${r.t}</td></tr><tr class="wy"><td colspan="5">${esc(r.w)}</td></tr>`).join('');
   const T = d.tot, pc = v => Math.round(v * 100 / T.t);
   const crit = EX.crit.map(c => `<li><b class="c${c.k}">${c.g.split(' ')[0]}</b><span><em>${c.g.split(' ')[1]}</em> ${esc(c.d)}</span></li>`).join('');
   const cut = d.cut ? `<span class="cut"><span>(최저컷 ${d.cut.lr} ${d.cut.l}</span><i> · </i><span>최고컷 ${d.cut.hr} ${d.cut.h})</span></span>` : '';
-  shell('exam', topBar('#exam-' + f), `<div class="scroll exv"><div class="sub-hd"><div class="k">${CATN[f]} 기출분석</div><h1>${y}학년도 ${CATN[f]}</h1>${d.theme ? `<p>주제: ${esc(d.theme)}</p>` : ''}</div>${exTabs(f, y)}
-   <section class="ex-s"><h2>${y}학년도 과목별 배점 · 난이도<small>${esc(d.unit)}</small></h2>
+  shell('exam', topBar('#exam-' + f), `<div class="scroll exv"><div class="sub-hd"><div class="k">${CATN[f]} 기출분석</div><h1>${y4}학년도 ${CATN[f]}${sx ? ` <small class="sx">${sx} 시험</small>` : ''}</h1>${d.theme ? `<p>주제: ${esc(d.theme)}</p>` : ''}</div>${exTabs(f, y)}
+   <section class="ex-s"><h2>${y4}학년도${sx ? ' ' + sx : ''} 과목별 배점 · 난이도<small>${esc(d.unit)}</small></h2>
     <div class="ex-bar"><i class="s" style="flex:${T.s}"></i><i class="m" style="flex:${T.m}"></i><i class="h" style="flex:${T.h}"></i></div>
     <div class="ex-bl"><span class="cS">상 ${T.s}점 · ${pc(T.s)}%</span><span class="cM">중 ${T.m}점 · ${pc(T.m)}%</span><span class="cH">하 ${T.h}점 · ${pc(T.h)}%</span><span class="tt">${T.t}점 만점</span></div>
     <table class="ex-t"><thead><tr><th>과목</th><th class="s">상</th><th>중</th><th class="h">하</th><th>합계</th></tr></thead><tbody>${rows}<tr class="sum"><td class="nm">합계</td><td class="v s">${T.s}</td><td class="v">${T.m}</td><td class="v">${T.h}</td><td class="t">${T.t}</td></tr></tbody></table>
     <ul class="ex-c">${crit}</ul></section>
-   <section class="ex-s"><h2 class="ch">급식대장의 ${y}학년도 난이도 총평${cut}</h2>${d.need ? `<div class="ex-lv">교육학 합격권 <b>${d.need}점</b></div>` : ''}
+   <section class="ex-s"><h2 class="ch">급식대장의 ${y4}학년도${sx ? ' ' + sx : ''} 난이도 총평${cut}</h2>${d.need ? `<div class="ex-lv">교육학 합격권 <b>${d.need}점</b></div>` : ''}
     <div class="ex-m"><div class="h">✎ ${esc(d.head)} <span class="lv">(체감 난이도 ${lvC(d.level)})</span></div>${d.paras.map(p => `<p>${p}</p>`).join('')}</div>
     <div class="ex-w"><b>※ 주의</b>정답, 배점, 난이도 총평은 저자 급식대장의 분석에 근거한 내용입니다. 한국교육과정평가원은 최종 확정 답안을 공개하지 않기 때문에 공식 자료가 아닙니다.</div>
     <div class="ex-buy"><span>*위와 같이 분석된 내용을 바탕으로 한끝 노트에서 학습하실 수 있습니다.</span><a href="#buy">${IC.cart}도서구매하기</a></div></section><div style="height:26px"></div></div>`, true);
@@ -388,7 +389,7 @@ function route() {
   if (h == 'qr') return viewQR();
   if (h == 'memo') return viewMemo();
   if (h == 'exam') return viewExam();
-  if ((m = h.match(/^exam-(edu|pe)(?:-(\d{4}))?$/))) return m[2] ? viewExamYear(m[1], +m[2]) : viewExam(m[1]);
+  if ((m = h.match(/^exam-(edu|pe)(?:-(\d{4}a?))?$/))) return m[2] ? viewExamYear(m[1], m[2]) : viewExam(m[1]);
   if (h == 'install') return viewInstall();
   if (h == 'buy') return viewBuy();
   if (h == 'home-pe' || h == 'home-edu') { CAT = h.slice(5); store.set('cat', CAT); return viewHome(); }
