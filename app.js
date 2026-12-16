@@ -339,8 +339,13 @@ function viewExam(f) {
   f = exField(f); sideCur = '';
   const D = EX[f];
   const lst = EXY.map(y => { const d = D[y], ok = !!d;
-    return `<a class="ex-y${ok ? '' : ' off'}" href="${ok ? `#exam-${f}-${y}` : 'javascript:void 0'}"><span class="yy">${y}<small>학년도</small></span><span class="tt">${ok ? `<b>${esc(d.head)}</b><small><em class="lv">체감 난이도 ${lvC(d.level)}</em><br><b class="lvS">상</b>(변별) ${d.tot.s}점 · <b class="lvM">중</b>(적용) ${d.tot.m}점 · <b class="lvH">하</b>(맞춰야만 하는 점수) ${d.tot.h}점${d.cut ? `<br>최저컷 ${d.cut.l} · 최고컷 ${d.cut.h}` : ''}${d.need ? `<br>합격권 ${d.need}점` : ''}</small>` : '<b class="soon">분석 준비 중</b>'}</span><span class="ar">${ok ? '›' : ''}</span></a>`; }).join('');
-  shell('exam', topBar(''), `<div class="scroll"><div class="home-hd"><div class="k">급식대장의 학년도별 기출분석</div><h1>${CATN[f]} 기출분석</h1><p>2027~2014학년도 ${f == 'pe' ? '전공체육(80점)' : '교육학 논술(20점)'}의 과목별 배점·난이도와 총평. 학년도를 눌러 들어가 보세요.</p></div>${exTabs(f)}<div class="ex-l">${lst}</div><div style="height:22px"></div></div>`);
+    return ok ? `<div class="ex-y" data-y="${y}" role="button" tabindex="0"><span class="yy">${y}<small>학년도</small></span><span class="tt"><span class="cta">기출분석 확인하기</span><span class="det"><span class="in"><b>${esc(d.head)}</b><small><em class="lv">체감 난이도 ${lvC(d.level)}</em><br><b class="lvS">상</b>(변별) ${d.tot.s}점 · <b class="lvM">중</b>(적용) ${d.tot.m}점 · <b class="lvH">하</b>(맞춰야만 하는 점수) ${d.tot.h}점${d.cut ? `<br>최저컷 ${d.cut.l} · 최고컷 ${d.cut.h}` : ''}${d.need ? `<br>합격권 ${d.need}점` : ''}</small></span></span></span><a class="ar" href="#exam-${f}-${y}" aria-label="${y}학년도 자세히 보기">›</a></div>` : `<div class="ex-y off"><span class="yy">${y}<small>학년도</small></span><span class="tt"><b class="soon">분석 준비 중</b></span></div>`; }).join('');
+  shell('exam', topBar(''), `<div class="scroll"><div class="home-hd"><div class="k">급식대장의 학년도별 기출분석</div><h1>${CATN[f]} 기출분석</h1><p>2027~2014학년도 ${f == 'pe' ? '전공체육(80점)' : '교육학 논술(20점)'}의 과목별 배점·난이도와 총평. 학년도를 누르면 요약이 펼쳐지고, 한 번 더 누르면 자세한 분석이 열려요.</p></div>${exTabs(f)}<div class="ex-l">${lst}</div><div style="height:22px"></div></div>`);
+  app.querySelectorAll('.ex-y[data-y]').forEach(el => {
+    const go = () => { location.hash = '#exam-' + f + '-' + el.dataset.y; };
+    el.onclick = e => { if (e.target.closest('a.ar')) return; if (el.classList.contains('open')) return go(); app.querySelectorAll('.ex-y.open').forEach(o => o.classList.remove('open')); el.classList.add('open'); };
+    el.onkeydown = e => { if (e.key == 'Enter') el.click(); };
+  });
 }
 const lvC = l => [...String(l)].map(ch => `<b class="lv${{'상': 'S', '중': 'M', '하': 'H'}[ch] || ''}">${ch}</b>`).join('');
 function exFit() {
