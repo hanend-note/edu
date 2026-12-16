@@ -339,16 +339,24 @@ function viewExam(f) {
   f = exField(f); sideCur = '';
   const D = EX[f];
   const lst = EXY.map(y => { const d = D[y], ok = !!d;
-    return `<a class="ex-y${ok ? '' : ' off'}" href="${ok ? `#exam-${f}-${y}` : 'javascript:void 0'}"><span class="yy">${y}<small>학년도</small></span><span class="tt">${ok ? `<b>${esc(d.head)}</b><small>체감 난이도 ${d.level}<br>상(변별) ${d.tot.s}점 · 중(적용) ${d.tot.m}점 · 하(맞춰야만 하는 점수) ${d.tot.h}점${d.cut ? `<br>최저컷 ${d.cut.l} · 최고컷 ${d.cut.h}` : ''}${d.need ? `<br>합격권 ${d.need}점` : ''}</small>` : '<b class="soon">분석 준비 중</b>'}</span><span class="ar">${ok ? '›' : ''}</span></a>`; }).join('');
+    return `<a class="ex-y${ok ? '' : ' off'}" href="${ok ? `#exam-${f}-${y}` : 'javascript:void 0'}"><span class="yy">${y}<small>학년도</small></span><span class="tt">${ok ? `<b>${esc(d.head)}</b><small><em class="lv">체감 난이도 ${d.level}</em><br>상(변별) ${d.tot.s}점 · 중(적용) ${d.tot.m}점 · 하(맞춰야만 하는 점수) ${d.tot.h}점${d.cut ? `<br>최저컷 ${d.cut.l} · 최고컷 ${d.cut.h}` : ''}${d.need ? `<br>합격권 ${d.need}점` : ''}</small>` : '<b class="soon">분석 준비 중</b>'}</span><span class="ar">${ok ? '›' : ''}</span></a>`; }).join('');
   shell('exam', topBar(''), `<div class="scroll"><div class="home-hd"><div class="k">급식대장의 학년도별 기출분석</div><h1>${CATN[f]} 기출분석</h1><p>2027~2014학년도 ${f == 'pe' ? '전공체육(80점)' : '교육학 논술(20점)'}의 과목별 배점·난이도와 총평. 학년도를 눌러 들어가 보세요.</p></div>${exTabs(f)}<div class="ex-l">${lst}</div><div style="height:22px"></div></div>`);
 }
+function exFit() {
+  const h = app.querySelector('.ex-s h2.ch'); if (!h) return;
+  const c = h.querySelector('.cut'), W = h.clientWidth; let f = 17.5, g = 12;
+  h.style.fontSize = f + 'px'; if (c) c.style.fontSize = g + 'px';
+  h.classList.remove('stk');
+  for (const [gm, fm, st] of [[10.5, 17.5], [10.5, 15.5], [9.5, 15.5], [11, 17.5, 1], [11, 15, 1], [9.5, 15, 1], [9.5, 13, 1]]) { if (st && c && !h.classList.contains('stk') && h.scrollWidth > W) { h.classList.add('stk'); g = 11; f = 17.5; c.style.fontSize = g + 'px'; h.style.fontSize = f + 'px'; } while (h.scrollWidth > W && ((c && g > gm) || f > fm)) { if (c && g > gm) { g -= .25; c.style.fontSize = g + 'px'; } else { f -= .25; h.style.fontSize = f + 'px'; } } }
+}
+window.addEventListener('resize', () => { if (/^#exam-/.test(location.hash)) exFit(); });
 function viewExamYear(f, y) {
   f = exField(f); sideCur = '';
   const d = EX[f][y]; if (!d) return viewExam(f);
   const rows = d.rows.map(r => `<tr><td class="nm">${esc(r.n)}</td><td class="v s">${r.s || '-'}</td><td class="v">${r.m || '-'}</td><td class="v">${r.h || '-'}</td><td class="t">${r.t}</td></tr><tr class="wy"><td colspan="5">${esc(r.w)}</td></tr>`).join('');
   const T = d.tot, pc = v => Math.round(v * 100 / T.t);
   const crit = EX.crit.map(c => `<li><b class="c${c.k}">${c.g.split(' ')[0]}</b><span><em>${c.g.split(' ')[1]}</em> ${esc(c.d)}</span></li>`).join('');
-  const cut = d.cut ? `<span class="cut">(최저컷 ${d.cut.lr} ${d.cut.l} · 최고컷 ${d.cut.hr} ${d.cut.h})</span>` : '';
+  const cut = d.cut ? `<span class="cut"><span>(최저컷 ${d.cut.lr} ${d.cut.l}</span><i> · </i><span>최고컷 ${d.cut.hr} ${d.cut.h})</span></span>` : '';
   shell('exam', topBar('#exam-' + f), `<div class="scroll exv"><div class="sub-hd"><div class="k">${CATN[f]} 기출분석</div><h1>${y}학년도 ${CATN[f]}</h1>${d.theme ? `<p>주제: ${esc(d.theme)}</p>` : ''}</div>${exTabs(f, y)}
    <section class="ex-s"><h2>${y}학년도 과목별 배점 · 난이도<small>${esc(d.unit)}</small></h2>
     <div class="ex-bar"><i class="s" style="flex:${T.s}"></i><i class="m" style="flex:${T.m}"></i><i class="h" style="flex:${T.h}"></i></div>
@@ -359,6 +367,7 @@ function viewExamYear(f, y) {
     <div class="ex-m"><div class="h">✎ ${esc(d.head)}</div>${d.paras.map(p => `<p>${p}</p>`).join('')}</div>
     <div class="ex-w"><b>※ 주의</b>정답, 배점, 난이도 총평은 저자 급식대장의 분석에 근거한 내용입니다. 한국교육과정평가원은 최종 확정 답안을 공개하지 않기 때문에 공식 자료가 아닙니다.</div>
     <div class="ex-buy"><span>*위와 같이 분석된 내용을 바탕으로 한끝 노트에서 학습하실 수 있습니다.</span><a href="#buy">${IC.cart}도서구매하기</a></div></section><div style="height:26px"></div></div>`, true);
+  exFit();
 }
 
 function route() {

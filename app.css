@@ -359,7 +359,7 @@ html,body{overscroll-behavior-x:none}
 .ex-s{padding:6px 20px 8px}
 .ex-s h2{font-size:17.5px;font-weight:800;color:var(--ink);letter-spacing:-.02em;border-bottom:1.5px solid var(--ink);padding-bottom:6px;margin:14px 0 10px;line-height:1.4}
 .ex-s h2 small{display:block;font-size:11.5px;font-weight:500;color:var(--mu);letter-spacing:0;margin-top:1px}
-.ex-s h2 .cut{font-size:12px;font-weight:500;color:#777;margin-left:6px;letter-spacing:0;white-space:nowrap}
+.ex-s h2.ch{white-space:nowrap;overflow:hidden}.ex-s h2 .cut{font-size:12px;font-weight:500;color:#777;margin-left:5px;letter-spacing:-.02em;white-space:nowrap}
 .ex-bar{display:flex;height:10px;border-radius:5px;overflow:hidden;gap:2px}
 .ex-bar i.s{background:var(--red)}.ex-bar i.m{background:var(--ink)}.ex-bar i.h{background:#a9b4cf}
 .ex-bl{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;font-weight:700;margin:6px 0 10px}
@@ -390,3 +390,5 @@ html,body{overscroll-behavior-x:none}
 .ex-buy a{flex:none;display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;color:#fff;background:var(--red);border-radius:16px;padding:6px 14px;text-decoration:none;transition:filter .15s}
 .ex-buy a:hover{filter:brightness(1.08)}.ex-buy a .ic{width:16px;height:16px}
 @media (min-width:900px){.scroll>.ex-s,.scroll>.ex-f,.scroll>.ex-l{max-width:860px;margin-left:auto;margin-right:auto}}
+.ex-y .tt small em.lv{font-style:normal;color:var(--red);font-weight:700}
+.ex-s h2.ch.stk{display:flex;align-items:center}.ex-s h2.stk .cut{display:inline-flex;flex-direction:column;line-height:1.25;margin-left:7px}.ex-s h2.stk .cut i{display:none}
