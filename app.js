@@ -339,7 +339,7 @@ function viewExam(f) {
   f = exField(f); sideCur = '';
   const D = EX[f];
   const lst = EXY.map(y => { const d = D[y], ok = !!d;
-    return `<a class="ex-y${ok ? '' : ' off'}" href="${ok ? `#exam-${f}-${y}` : 'javascript:void 0'}"><span class="yy">${y}<small>학년도</small></span><span class="tt">${ok ? `<b>${esc(d.head)}</b><small>체감 난이도 ${d.level} · 상 ${d.tot.s} · 중 ${d.tot.m} · 하 ${d.tot.h}${d.cut ? ` · 최저컷 ${d.cut.l} · 최고컷 ${d.cut.h}` : ''}${d.need ? ` · 합격권 ${d.need}점` : ''}</small>` : '<b class="soon">분석 준비 중</b>'}</span><span class="ar">${ok ? '›' : ''}</span></a>`; }).join('');
+    return `<a class="ex-y${ok ? '' : ' off'}" href="${ok ? `#exam-${f}-${y}` : 'javascript:void 0'}"><span class="yy">${y}<small>학년도</small></span><span class="tt">${ok ? `<b>${esc(d.head)}</b><small>체감 난이도 ${d.level}<br>상(변별) ${d.tot.s}점 · 중(적용) ${d.tot.m}점 · 하(맞춰야만 하는 점수) ${d.tot.h}점${d.cut ? `<br>최저컷 ${d.cut.l} · 최고컷 ${d.cut.h}` : ''}${d.need ? `<br>합격권 ${d.need}점` : ''}</small>` : '<b class="soon">분석 준비 중</b>'}</span><span class="ar">${ok ? '›' : ''}</span></a>`; }).join('');
   shell('exam', topBar(''), `<div class="scroll"><div class="home-hd"><div class="k">급식대장의 학년도별 기출분석</div><h1>${CATN[f]} 기출분석</h1><p>2027~2014학년도 ${f == 'pe' ? '전공체육(80점)' : '교육학 논술(20점)'}의 과목별 배점·난이도와 총평. 학년도를 눌러 들어가 보세요.</p></div>${exTabs(f)}<div class="ex-l">${lst}</div><div style="height:22px"></div></div>`);
 }
 function viewExamYear(f, y) {
