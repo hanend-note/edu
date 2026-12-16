@@ -414,3 +414,4 @@ b.lvS{color:#c0392b!important}b.lvM{color:#1f66d1!important}.ex-y .tt small b{di
 .ex-y .smh b{width:14px;text-align:center;font-weight:800}
 .ex-y .smh i{font-style:normal;flex:1}
 .ex-y .smh em{font-style:normal;font-weight:800;color:var(--tx);text-align:right;min-width:34px}
+.bookc .cvi{flex:none;width:100px;height:auto;border-radius:3px 6px 6px 3px;box-shadow:0 1px 2px rgba(0,0,0,.12),3px 5px 12px rgba(0,0,0,.12);border:1px solid #e2e4ea}

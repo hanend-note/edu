@@ -148,8 +148,9 @@ function viewInstall() {
 
 function viewBuy() {
   openSheet('도서 구매', `<div><div class="pop-hd"><div class="k">책으로 함께 보기</div><p>이 앱의 해설은 책의 주제마다 붙은 QR과 연결되어 있어요. 책으로 핵심을 정리하고, 앱으로 맥락을 채워 보세요.</p></div>
-   <div class="bookc"><div class="cv"><span class="s">한권으로 끝내는 핵심 교육학 노트</span><span class="wm">한끝<small>노트</small></span><span class="r">교육학</span></div><div class="bi"><span class="tag">본책</span><b>한끝노트 교육학</b><small>한권으로 끝내는 핵심 교육학 노트<br>8과목 · ${Object.keys(TOP).length}주제 · 주제별 QR 해설</small></div></div>
-   <div class="bookc"><div class="cv blk"><span class="wm">한끝</span><span class="r">교육학</span><span class="vt">기출분석</span></div><div class="bi"><span class="tag">기출</span><b>한끝 교육학 기출분석</b><small class="sub">2014~2027 교육학 논술 16회 완전 분석</small><small>논술로 바뀐 뒤 치러진 16번의 시험을 실제 기출문제 → 배점 항목별 핵심답안 → 답안지 모범답안 순서로, 빨간펜 첨삭과 손그림 구조도까지 함께 풀었습니다.</small><small class="meta">A4 80쪽 · 지은이 급식대장 · 초판 2026년 12월</small></div></div>
+   <div class="bookc"><img class="cvi" src="img/book-edu.jpg" alt="한끝노트 교육학 표지"><div class="bi"><span class="tag">본책</span><b>한끝노트 교육학</b><small>한권으로 끝내는 핵심 교육학 노트<br>8과목 · ${nTop('edu')}주제 · 주제별 QR 해설</small></div></div>
+   <div class="bookc"><img class="cvi" src="img/book-pe-ex.jpg" alt="한끝 전공체육 기출분석 표지"><div class="bi"><span class="tag">기출</span><b>한끝 전공체육 기출분석</b><small class="sub">2002~2027 체육 전공 기출 26개년 완전 분석</small><small>26년간의 1차·2차 전 문항을 실제 기출문제와 개념 정리로 펼침면에 나란히 담고, 학년도마다 과목별 배점·난이도와 급식대장의 총평을 붙였습니다. 개념마다 QR로 이 앱의 해설과 이어집니다.</small><small class="meta">A3 673쪽 · 지은이 급식대장</small></div></div>
+   <div class="bookc"><img class="cvi" src="img/book-edu-ex.jpg" alt="한끝 교육학 기출분석 표지"><div class="bi"><span class="tag">기출</span><b>한끝 교육학 기출분석</b><small class="sub">2014~2027 교육학 논술 16회 완전 분석</small><small>논술로 바뀐 뒤 치러진 16번의 시험을 실제 기출문제 → 배점 항목별 핵심답안 → 답안지 모범답안 순서로, 빨간펜 첨삭과 손그림 구조도까지 함께 풀었습니다.</small><small class="meta">A4 102쪽 · 지은이 급식대장 · 초판 2026년 12월</small></div></div>
    <div class="ibox"><h3>구매처</h3><p class="soon">판매처가 정해지면 이곳에 구매 링크가 열립니다.</p></div>
    </div>`);
 }
