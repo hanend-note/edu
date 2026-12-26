@@ -226,7 +226,7 @@ function showWelcome() {
     <div class="k">한끝노트에 오신 것을 환영합니다</div>
     <h2 id="welt">교원임용시험,<br>이제 함께 걸어요</h2>
     <p>임용이라는 긴 여정에 한끝노트와 함께하게 된 것을 진심으로 환영합니다.</p>
-    <p>저는 네 번의 도전 끝에 합격했습니다. 그 시간 동안 쌓은 공부 노하우, 그리고 공부하며 불편했던 점과 '이런 게 있었으면' 하고 바랐던 것들을 한끝노트와 이 앱에 빠짐없이 담았습니다.</p>
+    <p>저는 현직 체육교사 급식대장입니다. 임용 공부를 하며 쌓은 노하우, 그리고 공부하며 불편했던 점과 '이런 게 있었으면' 하고 바랐던 것들을 한끝노트와 이 앱에 빠짐없이 담았습니다.</p>
     <p>한끝노트로 흐름을 잡고, 막히는 개념은 QR을 찍어 <b>한끝 해설관</b>에서 맥락까지 채워 보세요. 합격하는 그날까지 곁에서 응원하겠습니다.</p>
     <div class="sig">급식대장 드림</div>
     <div class="wel-bt"><button type="button" class="no">다시 열지 않기</button><button type="button" class="ok">닫기</button></div></div>`;
@@ -253,9 +253,9 @@ function viewInstall() {
 function viewBuy() {
   openSheet('도서 구매', `<div><div class="pop-hd"><div class="k">책으로 함께 보기</div><p>이 앱의 해설은 책의 주제마다 붙은 QR과 연결되어 있어요. 책으로 핵심을 정리하고, 앱으로 맥락을 채워 보세요.</p></div>
    <div class="bookc sm"><img class="cvi" src="img/book-edu.jpg" alt="한끝노트 교육학 표지"><div class="bi"><span class="tag">본책</span><b>한끝노트 교육학</b><small class="sub">8과목 ${nTop('edu')}주제 핵심 노트</small><small class="meta">주제별 QR 해설 연결 · 기출 빈도순 · 220쪽</small></div></div>
-   <div class="bookc sm"><img class="cvi" src="img/book-pe.jpg" alt="한끝노트 전공체육 표지"><div class="bi"><span class="tag">본책</span><b>한끝노트 전공체육</b><small class="sub">8과목 ${nTop('pe')}개념 핵심 노트</small><small class="meta">주제별 QR 해설 연결 · 기출 빈도순 · 126쪽</small></div></div>
+   <div class="bookc sm"><img class="cvi" src="img/book-pe.jpg" alt="한끝노트 전공체육 표지"><div class="bi"><span class="tag">본책</span><b>한끝노트 전공체육</b><small class="sub">8과목 ${nTop('pe')}개념 핵심 노트</small><small class="meta">주제별 QR 해설 연결 · 기출 빈도순 · 127쪽</small></div></div>
    <div class="bookc sm"><img class="cvi" src="img/book-edu-ex.jpg" alt="한끝 교육학 기출분석 표지"><div class="bi"><span class="tag ex">기출</span><b>한끝 교육학 기출분석</b><small class="sub">2014~2027 논술 16회 완전 분석</small><small class="meta">핵심답안 · 모범답안 · A4 150쪽</small></div></div>
-   <div class="bookc sm"><img class="cvi" src="img/book-pe-ex.jpg" alt="한끝 전공체육 기출분석 표지"><div class="bi"><span class="tag ex">기출</span><b>한끝 전공체육 기출분석</b><small class="sub">2002~2027 기출 26개년 전 문항</small><small class="meta">배점·난이도·총평 · 개념별 QR · A3 673쪽</small></div></div>
+   <div class="bookc sm"><img class="cvi" src="img/book-pe-ex.jpg" alt="한끝 전공체육 기출분석 표지"><div class="bi"><span class="tag ex">기출</span><b>한끝 전공체육 기출분석</b><small class="sub">2002~2027 기출 26개년 전 문항</small><small class="meta">배점·난이도·총평 · 개념별 QR · A3 678쪽</small></div></div>
    <div class="ibox"><h3>구매처</h3><p class="soon">판매처가 정해지면 이곳에 구매 링크가 열립니다.</p></div>
    </div>`);
 }
