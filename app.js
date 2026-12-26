@@ -12,6 +12,9 @@ document.addEventListener('click', ev => { const d = ev.target.closest && ev.tar
 // LOCK === null 은 작업용 dist(평문)에서만. 파일이 빠지거나 깨지면 잠긴 상태로 남는다.
 const LOCK = window.LOCK, DEV = LOCK === null, LVL = { edu: DEV ? 2 : 0, pe: DEV ? 2 : 0 };
 const lvl = f => LVL[f] || 0;
+// 전공체육 핵심노트의 QR 9개는 이름이 같은 교육학 주제 주소로 인쇄됐다. 두 과목에 함께 있는 주제를 서로 이어 준다.
+const twinOf = sl => TOP[sl] && fieldOf(sl) == 'pe' ? (sl.startsWith('pe-') && TOP[sl.slice(3)] ? sl.slice(3) : null) : TOP['pe-' + sl] ? 'pe-' + sl : null;
+const twinLink = sl => { const w = twinOf(sl); return w ? `<a class="twin" href="#t-${w}" style="display:inline-block;margin-top:8px;font-size:14px;color:inherit;text-decoration:underline;text-underline-offset:3px">${CATN[fieldOf(w)]} 책의 QR을 찍었다면 여기 ›</a>` : ''; };
 const fmtCode = v => (v.replace(/[^A-Za-z0-9]/g, '').slice(0, 12).match(/.{1,4}/g) || []).join('-');
 const LOCKIC = '<svg class="ic lki" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), utf8 = s => new TextEncoder().encode(s);
@@ -88,7 +91,7 @@ function viewCode(f, after) {
    <div class="cfield">${codeInput('cin')}</div>
    <p class="ch">12자리 · 대소문자를 구분해요 · 하이픈(-)은 자동으로 들어가요</p><p class="cmsg"></p>
    <button type="button" class="cbtn" id="cgo">입장하기</button>
-   <p class="clk">책에 실린 코드를 넣으면 <b>모든 내용</b>이 열려요</p></div>${FOOT}</div>`;
+   <p class="clk">책에 실린 코드를 넣으면 <b>모든 내용</b>이 열려요</p>${twinLink(((after || '').match(/^t[-\/](.+?)(?:--\d+|\/\d+)?$/) || [])[1])}</div>${FOOT}</div>`;
   const inp = document.getElementById('cin'), box = app.querySelector('.codev'), m = box.querySelector('.cmsg');
   app.querySelector('.cbk').onclick = e => { e.preventDefault(); location.hash = ''; };
   document.getElementById('cgo').onclick = async () => {
@@ -332,7 +335,7 @@ function viewTopic(sl, startCard) {
   const hist = store.get('hist', []).filter(x => x != sl); hist.unshift(sl); store.set('hist', hist.slice(0, 12));
   const s = SUB[t.s], C = cardsOf(t, sl);
   shell('topic', topBar('#s-' + t.s), `
-   <div class="hd"><div class="r1"><span class="sj">${esc(s.name)}</span><span class="no">${t.no}</span>${t.page ? `<span class="bk">노트 p.${t.page}</span>` : ''}</div><h1>${esc(t.title)}</h1><div class="m">${stars(t.star)} · ${t.years.length ? t.years.length + '회 출제' : '미출제'} · ${esc(t.en)}</div></div>
+   <div class="hd"><div class="r1"><span class="sj">${esc(s.name)}</span><span class="no">${t.no}</span>${t.page ? `<span class="bk">노트 p.${t.page}</span>` : ''}</div><h1>${esc(t.title)}</h1><div class="m">${stars(t.star)} · ${t.years.length ? t.years.length + '회 출제' : '미출제'} · ${esc(t.en)}</div>${twinLink(sl)}</div>
    <div class="chips">${C.map((c, i) => `<button data-i="${i}" class="${c[3] == 'locked' ? 'lkc' : ''}">${c[0]}${c[3] == 'locked' ? LOCKIC : ''}</button>`).join('')}</div>
    <div class="deck">${C.map((c, i) => `<div class="slot"><div class="card ${c[3] || ''}"><div class="k">${i + 1} / ${C.length} · ${c[0]}</div><h2>${c[1]}</h2>${c[2]}</div></div>`).join('')}</div>
    <div class="pager"><button class="pv">‹ 이전</button><div class="dots">${C.map(() => '<i></i>').join('')}</div><button class="nx">다음 ›</button></div>`);
@@ -529,7 +532,7 @@ function route() {
   let h = location.hash.replace(/^#\/?/, ''); try { h = decodeURIComponent(h); } catch (e) { h = ''; }
   if (h != 'install' && h != 'buy') closeSheet();
   let m;
-  { const f = needField(h); if (f && !lvl(f)) return viewCode(f, h); }
+  { const f = needField(h); if (f && !lvl(f)) { const w = (m = h.match(/^t[-\/](.+?)(?:--\d+|\/\d+)?$/)) && twinOf(m[1]); if (w && lvl(fieldOf(w))) { location.replace('#t-' + w); return; } return viewCode(f, h); } }
   if ((m = h.match(/^t[-\/](.+?)(?:--(\d+)|\/(\d+))?$/))) return viewTopic(m[1], +(m[2] || m[3]) || 1);
   if ((m = h.match(/^s[-\/](\w+)$/))) return viewSubject(m[1]);
   if ((m = h.match(/^u-([A-Z]+)-(\d+)$/))) return viewUnit(m[1], +m[2]);
