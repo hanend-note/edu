@@ -104,7 +104,7 @@ function viewCode(f, after) {
   };
   setTimeout(() => inp.focus(), 200);
 }
-const FOOT = '<footer class="hkf"><span>제작 <b>급식대장 임용시험 연구소</b></span><span class="dv">·</span><span>문의 <a href="https://www.instagram.com/hanendnote/" target="_blank" rel="noopener noreferrer">@hanendnote</a></span></footer>';
+const FOOT = '<footer class="hkf"><span class="fmade">제작 <b>급식대장 임용시험 연구소</b></span><span>문의·의견 <a href="https://www.instagram.com/hanendnote/" target="_blank" rel="noopener noreferrer">@hanendnote</a></span><span class="dv">·</span><a href="https://blog.naver.com/dmgktgkt89" target="_blank" rel="noopener noreferrer">네이버블로그</a></footer>';
 const fieldOf = sl => (TOP[sl] && TOP[sl].f) || 'edu';
 const app = document.getElementById('app');
 const TH = { ink: '#2a3f8f', accent: '#c0392b', fs: 21, sw: 1.3, roughness: 1.35, emphFill: '#ffe46b', fillStyle: 'zigzag', hachureGap: 6, text: '#2a2d35' };
