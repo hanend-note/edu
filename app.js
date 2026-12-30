@@ -253,14 +253,21 @@ function viewInstall() {
   if (window.__bip && !standalone) { ib.hidden = false; ib.onclick = async () => { window.__bip.prompt(); try { await window.__bip.userChoice; } catch (e) { } window.__bip = null; ib.hidden = true; }; }
 }
 
+// 구매 주소는 링크 연결 웹앱(https://hanend-note.github.io/link/)의 네이버 주소와 같다. 바뀌면 두 곳을 함께 고친다
+const SHOP = 'https://smartstore.naver.com/cold_luck/products/', ALLBOOKS = 'https://hanend-note.github.io/link/';
 function viewBuy() {
-  openSheet('도서 구매', `<div><div class="pop-hd"><div class="k">책으로 함께 보기</div><p>이 앱의 해설은 책의 주제마다 붙은 QR과 연결되어 있어요. 책으로 핵심을 정리하고, 앱으로 맥락을 채워 보세요.</p></div>
-   <div class="bookc sm"><img class="cvi" src="img/book-edu.jpg" alt="한끝노트 교육학 표지"><div class="bi"><span class="tag">본책</span><b>한끝노트 교육학</b><small class="sub">8과목 ${nTop('edu')}주제 핵심 노트</small><small class="meta">주제별 QR 해설 연결 · 기출 빈도순 · 220쪽</small></div></div>
-   <div class="bookc sm"><img class="cvi" src="img/book-pe.jpg" alt="한끝노트 전공체육 표지"><div class="bi"><span class="tag">본책</span><b>한끝노트 전공체육</b><small class="sub">8과목 ${nTop('pe')}개념 핵심 노트</small><small class="meta">주제별 QR 해설 연결 · 기출 빈도순 · 127쪽</small></div></div>
-   <div class="bookc sm"><img class="cvi" src="img/book-edu-ex.jpg" alt="한끝 교육학 기출분석 표지"><div class="bi"><span class="tag ex">기출</span><b>한끝 교육학 기출분석</b><small class="sub">2014~2027 논술 16회 완전 분석</small><small class="meta">핵심답안 · 모범답안 · A4 150쪽</small></div></div>
-   <div class="bookc sm"><img class="cvi" src="img/book-pe-ex.jpg" alt="한끝 전공체육 기출분석 표지"><div class="bi"><span class="tag ex">기출</span><b>한끝 전공체육 기출분석</b><small class="sub">2002~2027 기출 26개년 전 문항</small><small class="meta">배점·난이도·총평 · 개념별 QR · A3 678쪽</small></div></div>
-   <div class="ibox"><h3>구매처</h3><p class="soon">판매처가 정해지면 이곳에 구매 링크가 열립니다.</p></div>
-   </div>`);
+  const card = (id, imgs, tag, name, sub, meta) => `<a class="bookc sm buy" href="${SHOP + id}" target="_blank" rel="noopener noreferrer" aria-label="${name} 네이버에서 구매하기 (새 창)"><span class="cvs n${imgs.length}">${imgs.map(i => `<img class="cvi" src="img/book-${i}.jpg" alt="">`).join('')}</span><div class="bi"><span class="tag${tag == '기출' ? ' ex' : tag == '묶음' ? ' set' : ''}">${tag}</span><b>${name}</b><small class="sub">${sub}</small><small class="meta">${meta}</small></div><span class="go">구매하기</span></a>`;
+  openSheet('도서 구매', `<div><div class="pop-hd"><div class="k">책으로 함께 보기</div><p>이 앱의 해설은 책의 주제마다 붙은 QR과 연결되어 있어요. 책으로 핵심을 정리하고, 앱으로 맥락을 채워 보세요. 책을 누르면 네이버 스토어로 이동합니다.</p></div>
+   ${card('13984637672', ['edu'], '본책', '한끝노트 교육학', `8과목 ${nTop('edu')}주제 핵심 노트`, '주제별 QR 해설 연결 · 기출 빈도순 · 220쪽')}
+   ${card('13984666557', ['pe'], '본책', '한끝노트 전공체육', `8과목 ${nTop('pe')}개념 핵심 노트`, '주제별 QR 해설 연결 · 기출 빈도순 · 127쪽')}
+   ${card('13984647346', ['edu-ex'], '기출', '한끝 교육학 기출분석', '2014~2027 논술 16회 완전 분석', '핵심답안 · 모범답안 · A4 150쪽')}
+   ${card('13984678159', ['pe-ex'], '기출', '한끝 전공체육 기출분석', '2002~2027 기출 26개년 전 문항', '배점·난이도·총평 · 개념별 QR · A3 678쪽')}
+   <h3 class="buy-t">묶음 구매 <small>함께 사면 더 저렴해요</small></h3>
+   ${card('13984727823', ['edu', 'edu-ex'], '묶음', '교육학 2권', '핵심노트 + 기출분석', '<s>30,000원</s> <em>28,000원</em>')}
+   ${card('13984738114', ['pe', 'pe-ex'], '묶음', '전공체육 2권', '핵심노트 + 기출분석', '<s>35,000원</s> <em>33,000원</em>')}
+   ${card('13984748542', ['edu', 'edu-ex', 'pe', 'pe-ex'], '묶음', '임용도서 4권 전권', '교육학 2권 + 전공체육 2권', '<s>65,000원</s> <em>60,000원</em>')}
+   <a class="instbtn allbk" href="${ALLBOOKS}" target="_blank" rel="noopener noreferrer">한끝시리즈 전체보기</a>
+   <div style="height:22px"></div></div>`);
 }
 
 function viewSubject(code) {
